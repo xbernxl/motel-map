@@ -14,6 +14,43 @@
     font-size: 1.25rem;
     letter-spacing: 0.5px;
   }
+
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-right: 8px;
+
+    ion-icon {
+      font-size: 1.1rem;
+      color: #38bdf8;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #ffffff;
+      text-transform: capitalize;
+    }
+  }
+
+  .btn-logout {
+    --color: #fca5a5;
+    font-weight: 600;
+    font-size: 0.88rem;
+
+    &:hover {
+      --color: #ef4444;
+    }
+
+    ion-icon {
+      font-size: 1.1rem;
+    }
+  }
 }
 
 .content-container {

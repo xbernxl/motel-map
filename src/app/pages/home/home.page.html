@@ -1,6 +1,16 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="main-toolbar">
     <ion-title class="app-title">Motel Map</ion-title>
+    <ion-buttons slot="end">
+      <div class="user-chip" *ngIf="usuarioActual">
+        <ion-icon name="person-circle-outline"></ion-icon>
+        <span class="user-name">{{ usuarioActual.username }}</span>
+      </div>
+      <ion-button fill="clear" class="btn-logout" (click)="cerrarSesion()" title="Cerrar sesión">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        <span class="logout-text">Salir</span>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

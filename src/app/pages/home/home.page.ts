@@ -14,10 +14,11 @@ import {
   IonToast
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { closeOutline, checkmarkCircleOutline, calendarOutline, locationOutline, eyeOutline } from 'ionicons/icons';
+import { closeOutline, checkmarkCircleOutline, calendarOutline, locationOutline, eyeOutline, logOutOutline, personCircleOutline } from 'ionicons/icons';
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
 import { Motel } from '../../interface/motel.interface';
 import { MotelService } from '../../services/motel.service';
+import { AuthService, UserSession } from '../../services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -50,13 +51,30 @@ export class HomePage implements OnInit {
 
   mostrarNotificacion: boolean = false;
   mensajeNotificacion: string = '';
+  usuarioActual: UserSession | null = null;
 
-  constructor(private motelService: MotelService) {
-    addIcons({ closeOutline, checkmarkCircleOutline, calendarOutline, locationOutline, eyeOutline });
+  constructor(
+    private motelService: MotelService,
+    private authService: AuthService
+  ) {
+    addIcons({
+      closeOutline,
+      checkmarkCircleOutline,
+      calendarOutline,
+      locationOutline,
+      eyeOutline,
+      logOutOutline,
+      personCircleOutline
+    });
   }
 
   ngOnInit() {
+    this.usuarioActual = this.authService.getCurrentUser();
     this.cargarMoteles();
+  }
+
+  cerrarSesion() {
+    this.authService.logout();
   }
 
   cargarMoteles() {
