@@ -1,125 +1,95 @@
 <ion-content [fullscreen]="true" class="login-content">
-  <div class="login-wrapper">
-    <!-- Ambient background glows -->
-    <div class="glow-orb orb-primary"></div>
-    <div class="glow-orb orb-secondary"></div>
+  <div class="login-container">
+    <div class="login-card">
+      <!-- Header / Marca -->
+      <div class="login-header">
+        <div class="brand-avatar">
+          <ion-icon name="bed-outline"></ion-icon>
+        </div>
+        <h1 class="login-title">Motel Map</h1>
+        <p class="login-subtitle">Inicia sesión con tu cuenta de administrador</p>
+      </div>
 
-    <div class="login-card-container">
-      <div class="login-card">
-        <!-- Logo & Header -->
-        <div class="card-header">
-          <div class="brand-badge">
-            <div class="brand-icon-wrapper">
-              <ion-icon name="bed-outline" class="brand-icon"></ion-icon>
-            </div>
+      <!-- Alertas de estado -->
+      <div class="alert alert-error" *ngIf="errorMensaje" role="alert">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ errorMensaje }}</span>
+      </div>
+
+      <div class="alert alert-success" *ngIf="exitoMensaje" role="status">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <span>{{ exitoMensaje }}</span>
+      </div>
+
+      <!-- Formulario -->
+      <form (ngSubmit)="iniciarSesion()" class="login-form">
+        <div class="form-group">
+          <label for="usuario" class="form-label">Usuario</label>
+          <div class="input-control">
+            <ion-icon name="person-outline" class="input-icon"></ion-icon>
+            <input
+              id="usuario"
+              name="usuario"
+              type="text"
+              class="form-input"
+              [(ngModel)]="usuario"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+              required
+            />
           </div>
-          <h1 class="brand-title">Motel Map</h1>
-          <p class="brand-subtitle">Portal de Administración</p>
         </div>
 
-        <!-- Feedback Alert Messages -->
-        <div class="alert-banner alert-error" *ngIf="errorMensaje">
-          <ion-icon name="alert-circle-outline"></ion-icon>
-          <span>{{ errorMensaje }}</span>
+        <div class="form-group">
+          <label for="clave" class="form-label">Contraseña</label>
+          <div class="input-control">
+            <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
+            <input
+              id="clave"
+              name="clave"
+              [type]="mostrarClave ? 'text' : 'password'"
+              class="form-input"
+              [(ngModel)]="clave"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="btn-eye"
+              (click)="alternarVerClave()"
+              [attr.aria-label]="mostrarClave ? 'Ocultar contraseña' : 'Ver contraseña'"
+            >
+              <ion-icon [name]="mostrarClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
         </div>
 
-        <div class="alert-banner alert-success" *ngIf="exitoMensaje">
-          <ion-icon name="checkmark-circle-outline"></ion-icon>
-          <span>{{ exitoMensaje }}</span>
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input
+              type="checkbox"
+              name="recordarme"
+              [(ngModel)]="recordarme"
+            />
+            <span class="custom-check"></span>
+            <span>Recordar mi sesión</span>
+          </label>
         </div>
 
-        <!-- Login Form -->
-        <form (ngSubmit)="iniciarSesion()" class="login-form" autocomplete="on">
-          <!-- Campo Usuario -->
-          <div class="input-group">
-            <label for="usuario-input" class="input-label">Usuario</label>
-            <div class="input-wrapper">
-              <ion-icon name="person-outline" class="field-icon"></ion-icon>
-              <input
-                id="usuario-input"
-                name="usuario"
-                type="text"
-                class="custom-input"
-                [(ngModel)]="usuario"
-                placeholder="Ingresa tu usuario (ej. admin)"
-                autocomplete="username"
-                required
-              />
-            </div>
-          </div>
+        <button
+          type="submit"
+          class="btn-login"
+          [disabled]="cargando"
+        >
+          <ion-spinner *ngIf="cargando" name="crescent" class="login-spinner"></ion-spinner>
+          <span *ngIf="!cargando">Iniciar Sesión</span>
+          <ion-icon *ngIf="!cargando" name="log-in-outline"></ion-icon>
+        </button>
+      </form>
 
-          <!-- Campo Contraseña -->
-          <div class="input-group">
-            <div class="label-row">
-              <label for="clave-input" class="input-label">Contraseña</label>
-            </div>
-            <div class="input-wrapper">
-              <ion-icon name="lock-closed-outline" class="field-icon"></ion-icon>
-              <input
-                id="clave-input"
-                name="clave"
-                [type]="mostrarClave ? 'text' : 'password'"
-                class="custom-input"
-                [(ngModel)]="clave"
-                placeholder="Ingresa tu contraseña"
-                autocomplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                class="btn-toggle-eye"
-                (click)="alternarVerClave()"
-                [attr.aria-label]="mostrarClave ? 'Ocultar contraseña' : 'Ver contraseña'"
-              >
-                <ion-icon [name]="mostrarClave ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
-              </button>
-            </div>
-          </div>
-
-          <!-- Opciones extras: Recordarme -->
-          <div class="form-row-extra">
-            <label class="remember-checkbox">
-              <input
-                type="checkbox"
-                name="recordarme"
-                [(ngModel)]="recordarme"
-              />
-              <span class="checkbox-custom"></span>
-              <span class="remember-label">Recordar sesión</span>
-            </label>
-          </div>
-
-          <!-- Botón de Envío -->
-          <button
-            type="submit"
-            class="btn-submit"
-            [disabled]="cargando"
-          >
-            <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
-            <span *ngIf="!cargando">Iniciar Sesión</span>
-            <ion-icon *ngIf="!cargando" name="log-in-outline" class="btn-icon"></ion-icon>
-          </button>
-        </form>
-
-        <!-- Demo credentials helper chip -->
-        <div class="demo-box">
-          <div class="demo-header">
-            <ion-icon name="sparkles-outline"></ion-icon>
-            <span>Acceso rápido de prueba</span>
-          </div>
-          <button type="button" class="btn-demo-chip" (click)="autollenarDemo()">
-            <span class="credential-tag">Usuario: <strong>admin</strong></span>
-            <span class="divider">•</span>
-            <span class="credential-tag">Clave: <strong>123456</strong></span>
-            <span class="badge-tap">Usar</span>
-          </button>
-        </div>
-
-        <!-- Card Footer -->
-        <div class="card-footer">
-          <ion-icon name="shield-checkmark-outline"></ion-icon>
-          <span>Acceso seguro • Motel Map &copy; 2026</span>
-        </div>
+      <div class="login-footer">
+        <p>&copy; 2026 Motel Map. Todos los derechos reservados.</p>
       </div>
     </div>
   </div>

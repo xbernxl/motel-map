@@ -16,7 +16,6 @@ import {
   logInOutline,
   alertCircleOutline,
   checkmarkCircleOutline,
-  sparklesOutline,
   shieldCheckmarkOutline,
   bedOutline
 } from 'ionicons/icons';
@@ -38,7 +37,7 @@ import { AuthService } from '../../services/auth.service';
 export class LoginPage implements OnInit {
   usuario: string = '';
   clave: string = '';
-  recordarme: boolean = true;
+  recordarme: boolean = false;
   mostrarClave: boolean = false;
   cargando: boolean = false;
   errorMensaje: string = '';
@@ -56,7 +55,6 @@ export class LoginPage implements OnInit {
       logInOutline,
       alertCircleOutline,
       checkmarkCircleOutline,
-      sparklesOutline,
       shieldCheckmarkOutline,
       bedOutline
     });
@@ -72,11 +70,6 @@ export class LoginPage implements OnInit {
     this.mostrarClave = !this.mostrarClave;
   }
 
-  autollenarDemo(): void {
-    this.usuario = 'admin';
-    this.clave = '123456';
-    this.errorMensaje = '';
-  }
 
   iniciarSesion(): void {
     this.errorMensaje = '';
