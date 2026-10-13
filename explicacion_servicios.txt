@@ -1,7 +1,0 @@
-Implementación de Servicios - Proyecto Motel Map
-
-Para este proyecto se creó un servicio llamado MotelService dentro de la carpeta services con el fin de separar los datos de la vista. Anteriormente la lista de moteles estaba escrita directamente en el componente home.page.ts, lo cual no es una buena práctica.
-
-Con este servicio, los datos quedan centralizados y se pueden consultar mediante funciones como getMoteles(). En la página Home, se importó el servicio, se inyectó en el constructor y se llamó dentro del ciclo de vida ngOnInit para cargar los moteles apenas inicia la aplicación.
-
-Esto se implementó para tener el código más limpio y ordenado, permitir que cualquier otra vista pueda reutilizar la información sin duplicar código, y dejar la estructura lista para conectarse a una base de datos o API en el futuro.
