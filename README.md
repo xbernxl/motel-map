@@ -196,3 +196,42 @@ npm run
 - No se requieren permisos de administrador.
 - No es necesario modificar las variables de entorno del sistema.
 - La configuración de `PATH` debe repetirse al abrir una nueva terminal.
+
+
+--------------------------------------
+
+La carpeta 
+
+services
+ en Angular tiene como propósito separar la lógica de negocio y el manejo de datos de la interfaz visual (los componentes).
+
+En lugar de colocar la lógica de datos o autenticación dentro de las pantallas (HTML/TS de las páginas), se centraliza en servicios inyectables (@Injectable) para que cualquier componente pueda reutilizarlos.
+
+En este proyecto, la carpeta contiene dos servicios clave:
+
+1. 
+
+auth.service.ts
+ — Gestión de Sesión y Autenticación
+Se encarga de todo lo relacionado con el acceso de usuarios:
+
+Validar credenciales: Comprueba el usuario y la contraseña (en este momento configurado con admin / 123456).
+Persistencia de sesión: Guarda los datos del usuario en el navegador mediante localStorage.
+Consultar estado: Proporciona métodos como isAuthenticated() y getCurrentUser() para que los guardianes de ruta (guards) sepan si el usuario tiene permiso de ver ciertas pantallas.
+Cerrar sesión: Limpia el almacenamiento local y redirige a la pantalla de login con logout().
+2. 
+
+motel.service.ts
+ — Gestión y Consulta de Moteles
+Centraliza los datos de los establecimientos:
+
+Catálogo de moteles: Contiene el listado con los datos principales (nombre, dirección, precios, fotos, calificación y descripción).
+Distribución de datos: Expone métodos como getMoteles() y getMotelById(id) para que las páginas (como el inicio o el mapa) muestren la información sin duplicarla.
+Escalabilidad: Si en el futuro conectas una base de datos o API externa, solo tendrás que modificar este archivo sin tocar el diseño de los componentes.
+
+
+
+--------------------*****----------------
+
+npm install --legacy-peer-deps
+ng serve
