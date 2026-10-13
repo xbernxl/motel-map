@@ -1,0 +1,6 @@
+Implementación de Servicios 
+
+Se creó un servicio llamado MotelService dentro de la carpeta services con el fin de separar los datos de la vista.
+ Anteriormente la lista de moteles estaba escrita directamente en el componente home.page.ts.
+Con este servicio, los datos quedan centralizados y se pueden consultar mediante funciones como getMoteles(). En la página Home,
+ se importó el servicio, se inyectó en el constructor y se llamó dentro del ciclo de vida ngOnInit para cargar los moteles apenas inicia la aplicación.

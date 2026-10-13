@@ -1,0 +1,9 @@
+export interface Motel {
+  id: number | string;
+  nombre: string;
+  direccion: string;
+  descripcion: string;
+  precio: string;
+  imagen: string;
+  estrellas?: string;
+}

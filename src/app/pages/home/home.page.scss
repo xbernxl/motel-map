@@ -1,0 +1,185 @@
+.page-content {
+  --background: #ffffff;
+  background: #ffffff;
+}
+
+.main-toolbar {
+  --background: #000000;
+  --color: #ffffff;
+  border-bottom: 1px solid #1a1a1a;
+  padding: 0 16px;
+
+  .app-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+  }
+}
+
+.content-container {
+  width: 100%;
+  max-width: 1550px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  box-sizing: border-box;
+}
+
+.header-section {
+  text-align: center;
+  margin-bottom: 36px;
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #000000;
+    margin: 0 0 8px 0;
+  }
+
+  .page-subtitle {
+    font-size: 1.05rem;
+    color: #666666;
+    margin: 0;
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 32px;
+  width: 100%;
+}
+
+@media (min-width: 1200px) {
+  .cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.modal-toolbar {
+  --background: #ffffff;
+  --color: #000000;
+  border-bottom: 1px solid #e5e5e5;
+  font-weight: 700;
+
+  ion-button {
+    --color: #000000;
+  }
+}
+
+.modal-body {
+  --background: #ffffff;
+  background: #ffffff;
+}
+
+.modal-image-wrapper {
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  background: #f0f0f0;
+
+  .modal-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.modal-info {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .info-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    color: #333333;
+
+    ion-icon {
+      font-size: 1.2rem;
+      color: #000000;
+    }
+  }
+
+  .info-section {
+    padding-top: 14px;
+    border-top: 1px solid #eeeeee;
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #000000;
+      margin: 0 0 8px 0;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #555555;
+      line-height: 1.6;
+      margin: 0;
+    }
+  }
+}
+
+.btn-modal-action {
+  --background: #000000;
+  --color: #ffffff;
+  --border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 12px;
+}
+
+.reserva-wrapper {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+
+  .reserva-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111111;
+    margin: 0;
+  }
+
+  .datetime-box {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+
+    ion-datetime {
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      max-width: 360px;
+      background: #ffffff;
+      color: #000000;
+    }
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+
+    .btn-cancel {
+      --background: #ffffff;
+      --color: #333333;
+      --border-color: #cccccc;
+      --border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .btn-confirm {
+      --background: #000000;
+      --color: #ffffff;
+      --border-radius: 8px;
+      font-weight: 600;
+    }
+  }
+}
