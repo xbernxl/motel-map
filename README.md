@@ -20,12 +20,12 @@ Brindar a los usuarios una plataforma intuitiva y discreta donde puedan:
 * **Inicio de Sesión y Seguridad:**
   * Validación individual e inmediata de campos (usuario y contraseña).
   * Persistencia de sesión en el navegador (`localStorage`).
-  * Protección de rutas con guardianes (`authGuard`) para evitar accesos no autorizados.
+  * Protección de rutas con guardianes para evitar accesos no autorizados.
 * **Catálogo Interactivo:**
   * Listado de establecimientos con tarjetas visuales, dirección y tarifas por noche.
 * **Reserva en un Solo Diálogo:**
   * Al hacer clic en un motel, se abre un diálogo modal único con la información completa del lugar.
-  * Selector integrado de **Fecha** y **Hora de llegada** (con accesos rápidos de 1 clic: *Ahora*, *En 1 hora*, *10:00 PM*, etc.).
+  * Selector integrado de **Fecha** y **Hora de llegada** (con accesos rápidos de 1 clic: *Ahora*, *En 1 hora*, horarios nocturnos).
   * Confirmación directa sin pantallas emergentes adicionales.
 * **Gestión de Usuario:**
   * Menú flotante de perfil para cerrar sesión de manera segura.
@@ -42,41 +42,6 @@ Brindar a los usuarios una plataforma intuitiva y discreta donde puedan:
 | **Base de Datos** | MariaDB |
 | **Contenedores** | Docker y Docker Compose |
 | **Gestor de Base de Datos** | DBeaver |
-
----
-
-## 🏛️ Arquitectura del Software
-
-El código sigue una estricta separación de responsabilidades:
-
-```text
-src/app/
-├── components/          # Componentes visuales reutilizables
-│   └── motel-card/      # Tarjeta para mostrar cada motel en el catálogo
-├── guards/              # Seguridad y control de acceso a rutas
-│   └── auth.guard.ts    # Impide entrar al inicio si no hay sesión activa
-├── interface/           # Modelos de datos
-│   └── motel.interface.ts # Estructura tipada de un Motel
-├── pages/               # Vistas o pantallas principales
-│   ├── login/           # Pantalla de acceso con validación
-│   └── home/            # Catálogo principal y modal de reserva
-└── services/            # Lógica de negocio y manejo de datos
-    ├── auth.service.ts  # Autenticación, sesión y cierre de sesión
-    └── motel.service.ts # Proveedor del catálogo de moteles
-```
-
-### ¿Por qué se usan Servicios (`services`)?
-En lugar de colocar la lógica de datos dentro de las pantallas, los servicios centralizan la información. Si mañana se conecta una API externa o un backend diferente, solo se modifica `motel.service.ts` o `auth.service.ts` sin necesidad de alterar el diseño visual.
-
----
-
-## 🗄️ Modelo de Base de Datos (MariaDB)
-
-El proyecto incluye el script de inicialización automática en `init-db/init.sql` con tres tablas principales:
-
-1. **`usuarios`**: Gestión de cuentas (`id`, `username`, `password`, `nombre`, `rol`).
-2. **`moteles`**: Catálogo de establecimientos (`id`, `nombre`, `direccion`, `descripcion`, `precio`, `imagen`, `estrellas`).
-3. **`reservas`**: Registro de reservas vinculadas con claves foráneas (`motel_id`, `usuario_id`, `fecha`, `hora`, `creado_en`).
 
 ---
 
