@@ -50,96 +50,98 @@
 
   <ion-modal [isOpen]="modal" (didDismiss)="cerrar()" class="custom-detail-modal">
     <ng-template>
-      <div class="modal-card-wrapper" *ngIf="motel">
-        <div class="modal-hero">
-          <img [src]="motel.imagen" [alt]="motel.nombre" class="hero-img" />
-          <div class="hero-overlay"></div>
+      <div class="modal-card-container" *ngIf="motel">
+        <button type="button" class="btn-modal-close" (click)="cerrar()" aria-label="Cerrar">
+          <ion-icon name="close"></ion-icon>
+        </button>
 
-          <button type="button" class="btn-modal-close" (click)="cerrar()" aria-label="Cerrar">
-            <ion-icon name="close"></ion-icon>
-          </button>
+        <div class="modal-card-wrapper">
+          <div class="modal-hero">
+            <img [src]="motel.imagen" [alt]="motel.nombre" class="hero-img" />
+            <div class="hero-overlay"></div>
 
-          <div class="hero-badges">
-            <div class="badge-pill badge-rating" *ngIf="motel.estrellas">
-              <ion-icon name="star"></ion-icon>
-              <span>{{ motel.estrellas }}</span>
-            </div>
-            <div class="badge-pill badge-price">
-              <span>{{ motel.precio }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-content-body">
-          <div class="modal-title-row">
-            <h2 class="modal-title">{{ motel.nombre }}</h2>
-            <div class="modal-location">
-              <ion-icon name="location"></ion-icon>
-              <span>{{ motel.direccion }}</span>
-            </div>
-          </div>
-
-          <div class="amenities-row">
-            <span class="amenity-chip">
-              <ion-icon name="checkmark"></ion-icon>
-              <span>Ambiente Privado</span>
-            </span>
-            <span class="amenity-chip">
-              <ion-icon name="checkmark"></ion-icon>
-              <span>Servicio 24 Horas</span>
-            </span>
-          </div>
-
-          <div class="modal-description-box">
-            <span class="desc-label">Descripción</span>
-            <p class="desc-text">{{ motel.descripcion }}</p>
-          </div>
-
-          <div class="reserva-inline-box">
-            <div class="reserva-grid">
-              <div class="campo-item">
-                <label class="campo-label" for="reserva-fecha">
-                  <ion-icon name="calendar"></ion-icon>
-                  <span>Fecha</span>
-                </label>
-                <input 
-                  id="reserva-fecha"
-                  type="date" 
-                  class="campo-input" 
-                  [(ngModel)]="fecha" 
-                />
+            <div class="hero-badges">
+              <div class="badge-pill badge-rating" *ngIf="motel.estrellas">
+                <ion-icon name="star"></ion-icon>
+                <span>{{ motel.estrellas }}</span>
               </div>
+              <div class="badge-pill badge-price">
+                <span>{{ motel.precio }}</span>
+              </div>
+            </div>
+          </div>
 
-              <div class="campo-item">
-                <label class="campo-label" for="reserva-hora">
-                  <ion-icon name="time"></ion-icon>
-                  <span>Hora de llegada</span>
-                </label>
-                <select 
-                  id="reserva-hora"
-                  class="campo-input campo-select" 
-                  [(ngModel)]="hora">
-                  <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
-                </select>
+          <div class="modal-content-body">
+            <div class="modal-title-row">
+              <h2 class="modal-title">{{ motel.nombre }}</h2>
+              <div class="modal-location">
+                <ion-icon name="location"></ion-icon>
+                <span>{{ motel.direccion }}</span>
               </div>
             </div>
 
-            <div class="pills-hora-wrap">
-              <button 
-                type="button" 
-                class="pill-hora" 
-                *ngFor="let p of ['Ahora', 'En 1 hora', '10:00 PM', '11:00 PM', '12:00 AM']"
-                [class.pill-activa]="hora === p"
-                (click)="hora = p">
-                {{ p }}
-              </button>
+            <div class="amenities-row">
+              <span class="amenity-chip">
+                <ion-icon name="checkmark"></ion-icon>
+                <span>Ambiente Privado</span>
+              </span>
+              <span class="amenity-chip">
+                <ion-icon name="checkmark"></ion-icon>
+                <span>Servicio 24 Horas</span>
+              </span>
             </div>
-          </div>
 
-          <button type="button" class="btn-reserve-action" (click)="confirmar()">
-            <ion-icon name="checkmark"></ion-icon>
-            <span>Confirmar Reserva</span>
-          </button>
+            <div class="modal-description-box">
+              <span class="desc-label">Descripción</span>
+              <p class="desc-text">{{ motel.descripcion }}</p>
+            </div>
+
+            <div class="reserva-inline-box">
+              <div class="reserva-grid">
+                <div class="campo-item">
+                  <label class="campo-label" for="reserva-fecha">
+                    <ion-icon name="calendar"></ion-icon>
+                    <span>Fecha</span>
+                  </label>
+                  <input 
+                    id="reserva-fecha"
+                    type="date" 
+                    class="campo-input" 
+                    [(ngModel)]="fecha" 
+                  />
+                </div>
+
+                <div class="campo-item">
+                  <label class="campo-label" for="reserva-hora">
+                    <ion-icon name="time"></ion-icon>
+                    <span>Hora de llegada</span>
+                  </label>
+                  <select 
+                    id="reserva-hora"
+                    class="campo-input campo-select" 
+                    [(ngModel)]="hora">
+                    <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="pills-hora-wrap">
+                <button 
+                  type="button" 
+                  class="pill-hora" 
+                  *ngFor="let p of ['Ahora', 'En 1 hora', '10:00 PM', '11:00 PM', '12:00 AM']"
+                  [class.pill-activa]="hora === p"
+                  (click)="hora = p">
+                  {{ p }}
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-reserve-action" (click)="confirmar()">
+              <ion-icon name="checkmark"></ion-icon>
+              <span>Confirmar Reserva</span>
+            </button>
+          </div>
         </div>
       </div>
     </ng-template>

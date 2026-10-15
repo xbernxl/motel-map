@@ -180,16 +180,62 @@ ion-popover.user-popover-custom {
 }
 
 ion-modal.custom-detail-modal {
-  --width: 90%;
+  --width: 92%;
   --max-width: 520px;
   --height: auto;
+  --max-height: 90vh;
   --border-radius: 20px;
-  --box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
 
   &::part(content) {
     border-radius: 20px;
     overflow: hidden;
     background: #ffffff;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.modal-card-container {
+  position: relative;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.btn-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    background: rgba(15, 23, 42, 0.9);
+    transform: scale(1.08);
+  }
+
+  &:active {
+    transform: scale(0.95);
   }
 }
 
@@ -197,14 +243,40 @@ ion-modal.custom-detail-modal {
   background: #ffffff;
   display: flex;
   flex-direction: column;
-  max-height: 85vh;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 90vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+
+  /* Sleek modern scrollbar */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
 }
 
 .modal-hero {
+  flex-shrink: 0;
   position: relative;
   width: 100%;
-  height: 240px;
+  height: 220px;
+  min-height: 220px;
   overflow: hidden;
   background: #0f172a;
 
@@ -212,36 +284,14 @@ ion-modal.custom-detail-modal {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
   .hero-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 40%, rgba(0, 0, 0, 0.65) 100%);
-  }
-
-  .btn-modal-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease;
-
-    &:hover {
-      background: rgba(0, 0, 0, 0.8);
-      transform: scale(1.06);
-    }
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+    pointer-events: none;
   }
 
   .hero-badges {
@@ -252,8 +302,10 @@ ion-modal.custom-detail-modal {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    pointer-events: none;
 
     .badge-pill {
+      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -262,6 +314,7 @@ ion-modal.custom-detail-modal {
       font-size: 0.85rem;
       font-weight: 700;
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
 
       &.badge-rating {
         background: rgba(15, 23, 42, 0.85);
@@ -284,7 +337,8 @@ ion-modal.custom-detail-modal {
 }
 
 .modal-content-body {
-  padding: 24px 22px 26px;
+  flex-shrink: 0;
+  padding: 22px 22px 26px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -490,5 +544,29 @@ ion-modal.custom-detail-modal {
     ion-icon {
       font-size: 1.25rem;
     }
+  }
+}
+
+@media (max-height: 720px) {
+  ion-modal.custom-detail-modal {
+    --max-height: 94vh;
+  }
+
+  .modal-card-container {
+    max-height: 94vh;
+  }
+
+  .modal-card-wrapper {
+    max-height: 94vh;
+  }
+
+  .modal-hero {
+    height: 180px;
+    min-height: 180px;
+  }
+
+  .modal-content-body {
+    padding: 16px 18px 20px;
+    gap: 14px;
   }
 }

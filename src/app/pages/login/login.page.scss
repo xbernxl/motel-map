@@ -38,7 +38,7 @@
 
 .login-header {
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 
 .brand-avatar {
@@ -71,6 +71,85 @@
   color: #64748b;
   margin: 6px 0 0;
   font-weight: 450;
+}
+
+.auth-tabs-wrapper {
+  margin-bottom: 22px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  ion-icon {
+    font-size: 1.05rem;
+  }
+
+  &:hover:not(.active) {
+    color: #0f172a;
+  }
+
+  &.active {
+    background: #000000;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.success-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  animation: bannerSlideIn 0.3s ease;
+
+  ion-icon {
+    font-size: 1.25rem;
+    color: #059669;
+    flex-shrink: 0;
+  }
+
+  span {
+    line-height: 1.35;
+  }
+}
+
+@keyframes bannerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .field-error {
@@ -108,7 +187,19 @@
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  animation: formFadeIn 0.25s ease-out;
+}
+
+@keyframes formFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .form-group {
@@ -207,6 +298,7 @@
   }
 }
 
+.btn-submit,
 .btn-login {
   width: 100%;
   margin-top: 6px;
@@ -244,10 +336,41 @@
     font-size: 1.2rem;
   }
 
+  .btn-spinner,
   .login-spinner {
     width: 20px;
     height: 20px;
     --color: #ffffff;
+  }
+}
+
+.switch-mode-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.88rem;
+
+  .switch-text {
+    color: #64748b;
+  }
+
+  .btn-switch-link {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: #0284c7;
+    }
   }
 }
 

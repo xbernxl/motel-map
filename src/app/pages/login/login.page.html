@@ -1,15 +1,44 @@
 <ion-content [fullscreen]="true" class="login-content">
   <div class="login-container">
     <div class="login-card" [class.shake]="huboError">
+      
       <div class="login-header">
         <div class="brand-avatar">
           <ion-icon name="bed"></ion-icon>
         </div>
         <h1 class="login-title">Motel Map</h1>
-        <p class="login-subtitle">Iniciar Sesión</p>
+        <p class="login-subtitle">
+          {{ modo === 'login' ? 'Bienvenido, ingresa a tu cuenta' : 'Crea tu cuenta para reservar' }}
+        </p>
       </div>
 
-      <form (ngSubmit)="ingresar()" class="login-form">
+      <div class="auth-tabs-wrapper">
+        <div class="auth-tabs">
+          <button 
+            type="button" 
+            class="tab-btn" 
+            [class.active]="modo === 'login'"
+            (click)="cambiarModo('login')">
+            <ion-icon name="log-in"></ion-icon>
+            <span>Iniciar Sesión</span>
+          </button>
+          <button 
+            type="button" 
+            class="tab-btn" 
+            [class.active]="modo === 'registro'"
+            (click)="cambiarModo('registro')">
+            <ion-icon name="person-add"></ion-icon>
+            <span>Registrarse</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="success-banner" *ngIf="mensajeExito">
+        <ion-icon name="checkmark-circle"></ion-icon>
+        <span>{{ mensajeExito }}</span>
+      </div>
+
+      <form *ngIf="modo === 'login'" (ngSubmit)="ingresar()" class="login-form">
         <div class="form-group">
           <label for="usuario" class="form-label">Usuario</label>
           <div class="input-control" [class.input-error]="!!errorUsuario">
@@ -75,14 +104,137 @@
 
         <button
           type="submit"
-          class="btn-login"
+          class="btn-submit"
           [disabled]="cargando"
         >
-          <ion-spinner *ngIf="cargando" name="crescent" class="login-spinner"></ion-spinner>
+          <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
           <span *ngIf="cargando">Iniciando sesión...</span>
           <span *ngIf="!cargando">Iniciar Sesión</span>
           <ion-icon *ngIf="!cargando" name="log-in"></ion-icon>
         </button>
+
+        <div class="switch-mode-box">
+          <span class="switch-text">¿No tienes una cuenta?</span>
+          <button type="button" class="btn-switch-link" (click)="cambiarModo('registro')">
+            Regístrate aquí
+          </button>
+        </div>
+      </form>
+
+      <form *ngIf="modo === 'registro'" (ngSubmit)="registrarse()" class="login-form">
+        <div class="form-group">
+          <label for="reg-nombre" class="form-label">Nombre Completo</label>
+          <div class="input-control" [class.input-error]="!!errorRegNombre">
+            <ion-icon name="person" class="input-icon"></ion-icon>
+            <input
+              id="reg-nombre"
+              name="regNombre"
+              type="text"
+              class="form-input"
+              [(ngModel)]="regNombre"
+              (input)="limpiar('regNombre')"
+              placeholder="Ej: Carlos Gómez"
+              autocomplete="name"
+              required
+            />
+          </div>
+          <div class="field-error" *ngIf="errorRegNombre">
+            <ion-icon name="alert-circle"></ion-icon>
+            <span>{{ errorRegNombre }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-usuario" class="form-label">Nombre de Usuario</label>
+          <div class="input-control" [class.input-error]="!!errorRegUsuario">
+            <ion-icon name="person" class="input-icon"></ion-icon>
+            <input
+              id="reg-usuario"
+              name="regUsuario"
+              type="text"
+              class="form-input"
+              [(ngModel)]="regUsuario"
+              (input)="limpiar('regUser')"
+              placeholder="Ej: carlosg (mínimo 3 letras)"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="field-error" *ngIf="errorRegUsuario">
+            <ion-icon name="alert-circle"></ion-icon>
+            <span>{{ errorRegUsuario }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-clave" class="form-label">Contraseña</label>
+          <div class="input-control" [class.input-error]="!!errorRegClave">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <input
+              id="reg-clave"
+              name="regClave"
+              [type]="regVerClave ? 'text' : 'password'"
+              class="form-input"
+              [(ngModel)]="regClave"
+              (input)="limpiar('regPass')"
+              placeholder="Mínimo 6 caracteres"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              class="btn-eye"
+              (click)="verPassReg()"
+              [attr.aria-label]="regVerClave ? 'Ocultar' : 'Ver'"
+            >
+              <ion-icon [name]="regVerClave ? 'eye-off' : 'eye'"></ion-icon>
+            </button>
+          </div>
+          <div class="field-error" *ngIf="errorRegClave">
+            <ion-icon name="alert-circle"></ion-icon>
+            <span>{{ errorRegClave }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirmar" class="form-label">Confirmar Contraseña</label>
+          <div class="input-control" [class.input-error]="!!errorRegConfirmar">
+            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+            <input
+              id="reg-confirmar"
+              name="regConfirmarClave"
+              [type]="regVerClave ? 'text' : 'password'"
+              class="form-input"
+              [(ngModel)]="regConfirmarClave"
+              (input)="limpiar('regConfirm')"
+              placeholder="Repite tu contraseña"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <div class="field-error" *ngIf="errorRegConfirmar">
+            <ion-icon name="alert-circle"></ion-icon>
+            <span>{{ errorRegConfirmar }}</span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="cargando"
+        >
+          <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
+          <span *ngIf="cargando">Creando cuenta...</span>
+          <span *ngIf="!cargando">Crear Cuenta</span>
+          <ion-icon *ngIf="!cargando" name="person-add"></ion-icon>
+        </button>
+
+        <div class="switch-mode-box">
+          <span class="switch-text">¿Ya tienes una cuenta?</span>
+          <button type="button" class="btn-switch-link" (click)="cambiarModo('login')">
+            Inicia sesión aquí
+          </button>
+        </div>
       </form>
 
       <div class="login-footer">
