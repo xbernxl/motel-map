@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 export interface UserSession {
@@ -13,15 +13,20 @@ export interface UserSession {
 })
 export class AuthService {
   private readonly STORAGE_KEY = 'motel_map_session';
+  private router = inject(Router);
 
-  constructor(private router: Router) {}
-
-  login(username: string, password: string): { success: boolean; message?: string } {
+  login(username: string, password: string): { success: boolean; message?: string; field?: 'user' | 'password' | 'both' } {
     const trimmedUser = username.trim();
     const trimmedPass = password.trim();
 
-    if (!trimmedUser || !trimmedPass) {
-      return { success: false, message: 'Por favor ingresa usuario y contraseña.' };
+    if (!trimmedUser && !trimmedPass) {
+      return { success: false, message: 'Por favor ingresa usuario y contraseña.', field: 'both' };
+    }
+    if (!trimmedUser) {
+      return { success: false, message: 'Por favor ingresa tu usuario.', field: 'user' };
+    }
+    if (!trimmedPass) {
+      return { success: false, message: 'Por favor ingresa tu contraseña.', field: 'password' };
     }
 
     if (trimmedUser === 'admin' && trimmedPass === '123456') {
@@ -35,9 +40,26 @@ export class AuthService {
       return { success: true };
     }
 
+    if (trimmedUser !== 'admin' && trimmedPass !== '123456') {
+      return { 
+        success: false, 
+        message: 'Usuario y contraseña incorrectos.', 
+        field: 'both' 
+      };
+    }
+
+    if (trimmedUser !== 'admin') {
+      return { 
+        success: false, 
+        message: 'Usuario incorrecto.', 
+        field: 'user' 
+      };
+    }
+
     return { 
       success: false, 
-      message: 'Usuario o contraseña incorrectos. Revisa los datos e intenta nuevamente.' 
+      message: 'Contraseña incorrecta.', 
+      field: 'password' 
     };
   }
 

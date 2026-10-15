@@ -6,7 +6,7 @@
   <ion-card-header>
     <ion-card-title class="motel-title">{{ motel.nombre }}</ion-card-title>
     <ion-card-subtitle class="motel-address">
-      <ion-icon name="location-outline"></ion-icon>
+      <ion-icon name="location"></ion-icon>
       <span>{{ motel.direccion }}</span>
     </ion-card-subtitle>
   </ion-card-header>
@@ -19,11 +19,10 @@
     </div>
 
     <div class="actions-row">
-      <ion-button fill="outline" class="btn-ver" (click)="alVerDetalle()">
-        <ion-icon slot="start" name="information-circle-outline"></ion-icon>
+      <ion-button fill="outline" class="btn-ver" (click)="ver()">
+        <ion-icon slot="start" name="eye"></ion-icon>
         <span>Ver detalle</span>
       </ion-button>
-
     </div>
   </ion-card-content>
 </ion-card>

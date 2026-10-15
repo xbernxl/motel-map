@@ -10,7 +10,7 @@ import {
   IonIcon
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { eyeOutline, calendarOutline, locationOutline, informationCircleOutline } from 'ionicons/icons';
+import { location, eye } from 'ionicons/icons';
 import { Motel } from '../../interface/motel.interface';
 
 @Component({
@@ -32,17 +32,12 @@ import { Motel } from '../../interface/motel.interface';
 export class MotelCardComponent {
   @Input({ required: true }) motel!: Motel;
   @Output() verDetalle = new EventEmitter<Motel>();
-  @Output() reservar = new EventEmitter<Motel>();
 
   constructor() {
-    addIcons({locationOutline,informationCircleOutline,eyeOutline,calendarOutline});
+    addIcons({ location, eye });
   }
 
-  alVerDetalle() {
+  ver() {
     this.verDetalle.emit(this.motel);
-  }
-
-  alReservar() {
-    this.reservar.emit(this.motel);
   }
 }

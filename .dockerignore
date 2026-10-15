@@ -1,0 +1,8 @@
+node_modules
+www
+dist
+.git
+.editorconfig
+.vscode
+.env
+.env.*

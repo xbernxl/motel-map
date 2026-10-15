@@ -1,15 +1,32 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="main-toolbar">
     <ion-title class="app-title">Motel Map</ion-title>
+
     <ion-buttons slot="end">
-      <div class="user-chip" *ngIf="usuarioActual">
-        <ion-icon name="person-circle-outline"></ion-icon>
-        <span class="user-name">{{ usuarioActual.username }}</span>
+      <div class="user-menu-container">
+        <button 
+          id="user-profile-btn"
+          type="button" 
+          class="user-profile-btn" 
+          aria-label="Perfil"
+        >
+          <span class="user-name" *ngIf="usuario">{{ usuario.username }}</span>
+          <div class="user-avatar-wrap">
+            <ion-icon name="person"></ion-icon>
+          </div>
+        </button>
+
+        <ion-popover trigger="user-profile-btn" triggerAction="click" [dismissOnSelect]="true" class="user-popover-custom">
+          <ng-template>
+            <div class="user-dropdown-popover">
+              <button type="button" class="dropdown-item item-logout" (click)="salir()">
+                <ion-icon name="log-out" class="item-icon"></ion-icon>
+                <span class="item-text">Cerrar Sesión</span>
+              </button>
+            </div>
+          </ng-template>
+        </ion-popover>
       </div>
-      <ion-button fill="clear" class="btn-logout" (click)="cerrarSesion()" title="Cerrar sesión">
-        <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        <span class="logout-text">Salir</span>
-      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -24,99 +41,115 @@
 
     <div class="cards-grid">
       <app-motel-card 
-        *ngFor="let motel of moteles"
-        [motel]="motel"
-        (verDetalle)="abrirModalDetalle($event)"
-        (reservar)="abrirModalReserva($event)">
+        *ngFor="let item of moteles"
+        [motel]="item"
+        (verDetalle)="ver($event)">
       </app-motel-card>
     </div>
   </div>
 
-  <ion-modal [isOpen]="modalDetalleAbierto" (didDismiss)="cerrarModalDetalle()">
+  <ion-modal [isOpen]="modal" (didDismiss)="cerrar()" class="custom-detail-modal">
     <ng-template>
-      <ion-header class="ion-no-border">
-        <ion-toolbar class="modal-toolbar">
-          <ion-title>{{ motelSeleccionado?.nombre }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button fill="clear" (click)="cerrarModalDetalle()">
-              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <div class="modal-card-wrapper" *ngIf="motel">
+        <div class="modal-hero">
+          <img [src]="motel.imagen" [alt]="motel.nombre" class="hero-img" />
+          <div class="hero-overlay"></div>
 
-      <ion-content class="modal-body" *ngIf="motelSeleccionado">
-        <div class="modal-image-wrapper" *ngIf="motelSeleccionado.imagen">
-          <img [src]="motelSeleccionado.imagen" [alt]="motelSeleccionado.nombre" class="modal-img" />
-        </div>
+          <button type="button" class="btn-modal-close" (click)="cerrar()" aria-label="Cerrar">
+            <ion-icon name="close"></ion-icon>
+          </button>
 
-        <div class="modal-info">
-          <div class="info-row">
-            <ion-icon name="location-outline"></ion-icon>
-            <span><strong>Dirección:</strong> {{ motelSeleccionado.direccion }}</span>
-          </div>
-
-          <div class="info-row">
-            <span><strong>Precio:</strong> {{ motelSeleccionado.precio }}</span>
-          </div>
-
-          <div class="info-section">
-            <h3>Descripción</h3>
-            <p>{{ motelSeleccionado.descripcion }}</p>
-          </div>
-
-          <ion-button expand="block" class="btn-modal-action" (click)="abrirModalReserva(motelSeleccionado)">
-            <ion-icon slot="start" name="calendar-outline"></ion-icon>
-            <span>Reservar</span>
-          </ion-button>
-        </div>
-      </ion-content>
-    </ng-template>
-  </ion-modal>
-
-  <ion-modal [isOpen]="modalReservaAbierto" (didDismiss)="cerrarModalReserva()">
-    <ng-template>
-      <ion-header class="ion-no-border">
-        <ion-toolbar class="modal-toolbar">
-          <ion-title>Reserva: {{ motelSeleccionado?.nombre }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button fill="clear" (click)="cerrarModalReserva()">
-              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-
-      <ion-content class="modal-body" *ngIf="motelSeleccionado">
-        <div class="reserva-wrapper">
-          <p class="reserva-text">Selecciona fecha y hora de llegada:</p>
-          
-          <div class="datetime-box">
-            <ion-datetime 
-              presentation="date-time"
-              [(ngModel)]="fechaSeleccionada">
-            </ion-datetime>
-          </div>
-
-          <div class="modal-actions">
-            <ion-button fill="outline" class="btn-cancel" (click)="cerrarModalReserva()">
-              Cancelar
-            </ion-button>
-            <ion-button fill="solid" class="btn-confirm" (click)="confirmarReserva()">
-              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
-              Confirmar
-            </ion-button>
+          <div class="hero-badges">
+            <div class="badge-pill badge-rating" *ngIf="motel.estrellas">
+              <ion-icon name="star"></ion-icon>
+              <span>{{ motel.estrellas }}</span>
+            </div>
+            <div class="badge-pill badge-price">
+              <span>{{ motel.precio }}</span>
+            </div>
           </div>
         </div>
-      </ion-content>
+
+        <div class="modal-content-body">
+          <div class="modal-title-row">
+            <h2 class="modal-title">{{ motel.nombre }}</h2>
+            <div class="modal-location">
+              <ion-icon name="location"></ion-icon>
+              <span>{{ motel.direccion }}</span>
+            </div>
+          </div>
+
+          <div class="amenities-row">
+            <span class="amenity-chip">
+              <ion-icon name="checkmark"></ion-icon>
+              <span>Ambiente Privado</span>
+            </span>
+            <span class="amenity-chip">
+              <ion-icon name="checkmark"></ion-icon>
+              <span>Servicio 24 Horas</span>
+            </span>
+          </div>
+
+          <div class="modal-description-box">
+            <span class="desc-label">Descripción</span>
+            <p class="desc-text">{{ motel.descripcion }}</p>
+          </div>
+
+          <div class="reserva-inline-box">
+            <div class="reserva-grid">
+              <div class="campo-item">
+                <label class="campo-label" for="reserva-fecha">
+                  <ion-icon name="calendar"></ion-icon>
+                  <span>Fecha</span>
+                </label>
+                <input 
+                  id="reserva-fecha"
+                  type="date" 
+                  class="campo-input" 
+                  [(ngModel)]="fecha" 
+                />
+              </div>
+
+              <div class="campo-item">
+                <label class="campo-label" for="reserva-hora">
+                  <ion-icon name="time"></ion-icon>
+                  <span>Hora de llegada</span>
+                </label>
+                <select 
+                  id="reserva-hora"
+                  class="campo-input campo-select" 
+                  [(ngModel)]="hora">
+                  <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pills-hora-wrap">
+              <button 
+                type="button" 
+                class="pill-hora" 
+                *ngFor="let p of ['Ahora', 'En 1 hora', '10:00 PM', '11:00 PM', '12:00 AM']"
+                [class.pill-activa]="hora === p"
+                (click)="hora = p">
+                {{ p }}
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="btn-reserve-action" (click)="confirmar()">
+            <ion-icon name="checkmark"></ion-icon>
+            <span>Confirmar Reserva</span>
+          </button>
+        </div>
+      </div>
     </ng-template>
   </ion-modal>
 
   <ion-toast
-    [isOpen]="mostrarNotificacion"
-    [message]="mensajeNotificacion"
+    [isOpen]="toast"
+    [message]="mensaje"
     [duration]="3000"
-    (didDismiss)="mostrarNotificacion = false"
+    (didDismiss)="toast = false"
     color="dark"
     position="bottom">
   </ion-toast>

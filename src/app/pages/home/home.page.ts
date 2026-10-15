@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -8,13 +8,21 @@ import {
   IonContent,
   IonModal,
   IonButtons,
-  IonButton,
-  IonDatetime,
   IonIcon,
-  IonToast
+  IonToast,
+  IonPopover
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { closeOutline, checkmarkCircleOutline, calendarOutline, locationOutline, eyeOutline, logOutOutline, personCircleOutline } from 'ionicons/icons';
+import {
+  close,
+  checkmark,
+  location,
+  logOut,
+  person,
+  calendar,
+  time,
+  star
+} from 'ionicons/icons';
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
 import { Motel } from '../../interface/motel.interface';
 import { MotelService } from '../../services/motel.service';
@@ -34,79 +42,69 @@ import { AuthService, UserSession } from '../../services/auth.service';
     IonContent,
     IonModal,
     IonButtons,
-    IonButton,
-    IonDatetime,
     IonIcon,
     IonToast,
+    IonPopover,
     MotelCardComponent
   ]
 })
 export class HomePage implements OnInit {
   moteles: Motel[] = [];
+  motel: Motel | null = null;
+  fecha = '';
+  hora = 'Ahora';
+  horas = [
+    'Ahora',
+    'En 1 hora',
+    '08:00 PM',
+    '09:00 PM',
+    '10:00 PM',
+    '11:00 PM',
+    '12:00 AM',
+    '01:00 AM',
+    '02:00 AM'
+  ];
+  usuario: UserSession | null = null;
+  modal = false;
+  toast = false;
+  mensaje = '';
 
-  modalDetalleAbierto: boolean = false;
-  modalReservaAbierto: boolean = false;
-  motelSeleccionado: Motel | null = null;
-  fechaSeleccionada: string = new Date().toISOString();
+  private motelService = inject(MotelService);
+  private authService = inject(AuthService);
+  private cdr = inject(ChangeDetectorRef);
 
-  mostrarNotificacion: boolean = false;
-  mensajeNotificacion: string = '';
-  usuarioActual: UserSession | null = null;
-
-  constructor(
-    private motelService: MotelService,
-    private authService: AuthService
-  ) {
-    addIcons({
-      closeOutline,
-      checkmarkCircleOutline,
-      calendarOutline,
-      locationOutline,
-      eyeOutline,
-      logOutOutline,
-      personCircleOutline
-    });
+  constructor() {
+    addIcons({ close, checkmark, location, logOut, person, calendar, time, star });
   }
 
   ngOnInit() {
-    this.usuarioActual = this.authService.getCurrentUser();
-    this.cargarMoteles();
-  }
-
-  cerrarSesion() {
-    this.authService.logout();
-  }
-
-  cargarMoteles() {
+    this.usuario = this.authService.getCurrentUser();
     this.moteles = this.motelService.getMoteles();
   }
 
-  abrirModalDetalle(motel: Motel) {
-    this.motelSeleccionado = motel;
-    this.modalDetalleAbierto = true;
+  salir() {
+    this.authService.logout();
   }
 
-  abrirModalReserva(motel: Motel | null) {
-    if (!motel) return;
-    this.motelSeleccionado = motel;
-    this.fechaSeleccionada = new Date().toISOString();
-    this.modalDetalleAbierto = false;
-    this.modalReservaAbierto = true;
+  ver(m: Motel) {
+    this.motel = m;
+    this.fecha = new Date().toISOString().split('T')[0];
+    this.hora = 'Ahora';
+    this.modal = true;
+    this.cdr.markForCheck();
   }
 
-  cerrarModalDetalle() {
-    this.modalDetalleAbierto = false;
+  cerrar() {
+    this.modal = false;
+    this.cdr.markForCheck();
   }
 
-  cerrarModalReserva() {
-    this.modalReservaAbierto = false;
-  }
-
-  confirmarReserva() {
-    if (this.motelSeleccionado) {
-      this.mensajeNotificacion = `Reserva confirmada en ${this.motelSeleccionado.nombre}`;
-      this.mostrarNotificacion = true;
-      this.modalReservaAbierto = false;
+  confirmar() {
+    if (this.motel) {
+      this.mensaje = `Reserva confirmada en ${this.motel.nombre} (${this.hora})`;
+      this.toast = true;
+      this.modal = false;
+      this.cdr.markForCheck();
     }
   }
 }
