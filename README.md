@@ -1,237 +1,199 @@
 # Motel Map
 
- ## Guía de Ejecución Local
-
- Guía para ejecutar **Motel Map** localmente en equipos Windows, incluyendo equipos corporativos donde no se tienen permisos de administrador.
+Aplicación web interactiva desarrollada con **Angular 19** e **Ionic 8** para la exploración, consulta y reserva ágil de habitaciones de motel. Diseñada con una arquitectura moderna de componentes independientes (*Standalone Components*), buenas prácticas de seguridad y soporte de despliegue contenerizado mediante **Docker**, **Nginx** y base de datos **MariaDB**.
 
 ---
 
- ## Requisitos previos
+## Características Principales
 
- - Windows.
-- Acceso al código fuente del proyecto.
-- CMD o PowerShell.
-- Conexión a Internet.
-- Node.js **v24.x o superior**.
-
- ### Node.js Portable
-
- Descarga la versión **Standalone Binary (.zip)** para **Windows x64** desde la página oficial:
-
- https://nodejs.org/es/download
-
- Extrae el archivo en una carpeta de usuario, por ejemplo:
-
-```
-C:\Users\TuUsuario\node-v24.21.0-win-x64
-```
-
- Verifica que dentro de esta carpeta exista:
-
-```
-node.exe
-```
-
- > No es necesario instalar Node.js ni contar con permisos de administrador.
+* **Autenticación y Sesión:**
+  * Control de acceso con validación individual de campos (usuario y contraseña).
+  * Persistencia de sesión mediante almacenamiento local (`localStorage`).
+  * Protección de rutas privadas a través de guardianes funcionales (`authGuard`).
+* **Catálogo de Moteles:**
+  * Tarjetas interactivas con fotografías, precios, calificaciones e información de ubicación.
+  * Diálogo modal unificado que integra la información detallada del establecimiento y la confirmación de reserva en una sola vista.
+* **Reserva Rápida:**
+  * Selector intuitivo de fecha y hora sin calendarios sobrecargados.
+  * Accesos rápidos en un solo clic (*Ahora*, *En 1 hora*, horarios nocturnos).
+* **Menú de Usuario:**
+  * Menú desplegable flotante con avatar y botón para cerrar sesión de forma segura.
+* **Contenerización Lista para Producción:**
+  * Configuración lista con `Dockerfile` multi-etapa y `docker-compose.yml` que levanta la aplicación en **Nginx** y la base de datos **MariaDB** con inicialización automática de tablas.
 
 ---
 
- # Ejecución del proyecto
+## Tecnologías Utilizadas
 
- ## 1\. Abrir la terminal
-
- Abre **CMD** o **PowerShell**.
-
----
-
- ## 2\. Ir a la carpeta del proyecto
-
- Ubícate en la carpeta donde se encuentra `package.json`.
-
- Ejemplo:
-
-```
-cd C:\Ruta\Al\Proyecto\motel-map-main\motel-map-main
-```
-
- Puedes verificar que estás en la ubicación correcta ejecutando:
-
-```
-dir
-```
-
- Debe aparecer el archivo:
-
-```
-package.json
-```
+* **Frontend:** Angular 19, Ionic 8, TypeScript, SCSS.
+* **Iconografía:** Ionicons.
+* **Servidor Web:** Nginx Alpine.
+* **Base de Datos:** MariaDB.
+* **Contenedores:** Docker & Docker Compose.
+* **Herramienta de Gestión de BD:** DBeaver.
 
 ---
 
- ## 3\. Configurar Node.js Portable
+## Métodos de Ejecución
 
- En **CMD**, ejecuta:
-
-```
-set PATH=C:\Users\TuUsuario\node-v24.21.0-win-x64;%PATH%
-```
-
- Reemplaza `TuUsuario` por tu usuario de Windows.
-
- > Esta configuración solo aplica a la ventana actual de la terminal y no modifica permanentemente el equipo.
+Elige el método que mejor se adapte a tu entorno de trabajo:
 
 ---
 
- ## 4\. Verificar Node.js
+### Opción 1: Ejecución con Docker (Recomendada)
 
- Ejecuta:
+Es la forma más rápida y limpia, ya que no requiere instalar Node ni MariaDB en tu sistema operativo.
 
+#### 1. Requisitos
+* Tener instalado Docker y Docker Compose.
+
+#### 2. Configurar variables de entorno
+Crea tu archivo `.env` a partir de la plantilla:
+
+```bash
+cp .env.example .env
 ```
-node -v
+
+#### 3. Levantar los contenedores
+Ejecuta en la raíz del proyecto:
+
+```bash
+docker compose up -d --build
 ```
 
- Debe mostrar una versión `v24.x.x` o superior.
+#### 4. Acceder al sistema
+* **Aplicación Web:** [http://localhost:8080](http://localhost:8080)
+* **Base de Datos (MariaDB):** Puerto `3306` (accesible vía DBeaver con los datos definidos en tu archivo `.env`).
 
- También puedes verificar npm:
-
-```
-npm -v
+Para detener los contenedores:
+```bash
+docker compose down
 ```
 
 ---
 
- ## 5\. Instalar las dependencias
+### Opción 2: Ejecución Local de Desarrollo (Linux / macOS / Windows)
 
- Ejecuta:
+Para trabajar directamente en el código fuente con recarga en caliente (*Hot Reload*).
 
-```
-npm install
-```
+#### 1. Requisitos
+* **Node.js:** Versión 24 o superior.
+* **NPM:** Incluido con Node.
 
- Este comando instalará todas las dependencias necesarias y creará la carpeta:
-
-```
-node_modules
-```
-
----
-
- ## 6\. Iniciar la aplicación
-
- Ejecuta:
-
-```
-npm run start
-```
-
- La terminal mostrará la dirección local donde está disponible la aplicación.
-
- Por ejemplo:
-
-```
-http://localhost:4200
-```
-
- o:
-
-```
-http://localhost:8100
-```
-
- Abre la dirección indicada en el navegador.
-
----
-
- # Flujo rápido
-
- Una vez descargado Node.js Portable, los comandos principales son:
-
-```
-cd C:\Ruta\Al\Proyecto\motel-map-main\motel-map-main
-
-set PATH=C:\Users\TuUsuario\node-v24.21.0-win-x64;%PATH%
-
-node -v
-
-npm install
-
-npm run start
-```
-
----
-
- ## Detener la aplicación
-
- Para detener el servidor:
-
-```
-Ctrl + C
-```
-
----
-
- ## Solución rápida de problemas
-
- ### `node` no se reconoce
-
- Verifica que la ruta utilizada en `set PATH` sea correcta y que dentro de ella exista `node.exe`.
-
- ### `npm install` falla
-
- Verifica que estés dentro de la carpeta que contiene `package.json` y que tengas conexión a Internet.
-
- ### `npm run start` falla
-
- Revisa el mensaje mostrado en la terminal. También puedes consultar los scripts disponibles con:
-
-```
-npm run
-```
-
----
-
- ## Notas
-
- - No es necesario instalar Node.js globalmente.
-- No se requieren permisos de administrador.
-- No es necesario modificar las variables de entorno del sistema.
-- La configuración de `PATH` debe repetirse al abrir una nueva terminal.
-
-
---------------------------------------
-
-La carpeta 
-
-services
- en Angular tiene como propósito separar la lógica de negocio y el manejo de datos de la interfaz visual (los componentes).
-
-En lugar de colocar la lógica de datos o autenticación dentro de las pantallas (HTML/TS de las páginas), se centraliza en servicios inyectables (@Injectable) para que cualquier componente pueda reutilizarlos.
-
-En este proyecto, la carpeta contiene dos servicios clave:
-
-1. 
-
-auth.service.ts
- — Gestión de Sesión y Autenticación
-Se encarga de todo lo relacionado con el acceso de usuarios:
-
-Validar credenciales: Comprueba el usuario y la contraseña (en este momento configurado con admin / 123456).
-Persistencia de sesión: Guarda los datos del usuario en el navegador mediante localStorage.
-Consultar estado: Proporciona métodos como isAuthenticated() y getCurrentUser() para que los guardianes de ruta (guards) sepan si el usuario tiene permiso de ver ciertas pantallas.
-Cerrar sesión: Limpia el almacenamiento local y redirige a la pantalla de login con logout().
-2. 
-
-motel.service.ts
- — Gestión y Consulta de Moteles
-Centraliza los datos de los establecimientos:
-
-Catálogo de moteles: Contiene el listado con los datos principales (nombre, dirección, precios, fotos, calificación y descripción).
-Distribución de datos: Expone métodos como getMoteles() y getMotelById(id) para que las páginas (como el inicio o el mapa) muestren la información sin duplicarla.
-Escalabilidad: Si en el futuro conectas una base de datos o API externa, solo tendrás que modificar este archivo sin tocar el diseño de los componentes.
-
-
-
---------------------*****----------------
-
+#### 2. Instalar dependencias
+```bash
 npm install --legacy-peer-deps
-ng serve
+```
+
+#### 3. Iniciar el servidor de desarrollo
+```bash
+npm run start
+```
+*(o también: `npx ng serve`)*
+
+#### 4. Abrir en el navegador
+Ingresa a: **[http://localhost:4200](http://localhost:4200)**
+
+Para detener el servidor: presiona `Ctrl + C`.
+
+---
+
+### Opción 3: Ejecución en Windows con Node.js Portable (Sin Permisos de Administrador)
+
+Pensado para equipos corporativos o universitarios donde no se pueden instalar programas globalmente.
+
+1. **Descargar Node.js Portable:**
+   * Descarga la versión **Standalone Binary (.zip)** para Windows x64 desde [nodejs.org](https://nodejs.org/es/download).
+   * Descomprime el archivo en una carpeta de tu usuario, por ejemplo:
+     ```text
+     C:\Users\TuUsuario\node-v24.21.0-win-x64
+     ```
+2. **Abrir CMD o PowerShell y ubicarse en el proyecto:**
+   ```cmd
+   cd C:\Ruta\Al\Proyecto\motel-map-main
+   ```
+3. **Cargar Node.js en la sesión actual de la terminal:**
+   ```cmd
+   set PATH=C:\Users\TuUsuario\node-v24.21.0-win-x64;%PATH%
+   ```
+4. **Verificar versiones:**
+   ```cmd
+   node -v
+   npm -v
+   ```
+5. **Instalar dependencias y ejecutar:**
+   ```cmd
+   npm install --legacy-peer-deps
+   npm run start
+   ```
+
+---
+
+## Base de Datos y Conexión con DBeaver
+
+El proyecto cuenta con un script de inicialización en `init-db/init.sql` que crea automáticamente las tablas y datos de muestra al iniciar el contenedor de MariaDB.
+
+### Estructura de Tablas:
+* **`usuarios`**: Almacena credenciales, nombre y rol de los usuarios.
+* **`moteles`**: Catálogo con nombre, dirección, precio, descripción, imagen y valoración.
+* **`reservas`**: Registro de reservas vinculando el motel, usuario, fecha y hora de llegada.
+
+### Conexión desde DBeaver:
+1. Abre DBeaver y crea una **Nueva Conexión -> MariaDB**.
+2. Configura los datos de acceso:
+   * **Host:** `localhost`
+   * **Puerto:** `3306`
+   * **Base de datos:** `motel_map`
+   * **Usuario:** `xbernxl` *(o `root`)*
+   * **Contraseña:** La configurada en tu archivo `.env`.
+3. Prueba la conexión con **Test Connection** y guarda con **Finalizar**.
+
+---
+
+## Arquitectura del Proyecto
+
+El código está organizado siguiendo la separación de responsabilidades recomendada por Angular:
+
+```text
+motel-map/
+├── init-db/                # Script SQL de inicialización de la base de datos
+│   └── init.sql
+├── src/
+│   ├── app/
+│   │   ├── components/     # Componentes visuales reutilizables
+│   │   │   └── motel-card/ # Tarjeta individual de presentación del motel
+│   │   ├── guards/         # Guardianes de seguridad de rutas
+│   │   │   └── auth.guard.ts
+│   │   ├── interface/      # Interfaces TypeScript (modelos de datos)
+│   │   │   └── motel.interface.ts
+│   │   ├── pages/          # Páginas principales de la aplicación
+│   │   │   ├── home/       # Catálogo, detalle y reserva unificada
+│   │   │   └── login/      # Inicio de sesión con validaciones
+│   │   └── services/       # Lógica de negocio y persistencia
+│   │       ├── auth.service.ts   # Autenticación, sesión y logout
+│   │       └── motel.service.ts  # Consulta y gestión del catálogo
+│   ├── theme/              # Variables globales de estilo e Ionic
+│   ├── global.scss         # Estilos globales
+│   └── main.ts             # Punto de entrada de la aplicación
+├── .dockerignore           # Archivos ignorados en la construcción Docker
+├── .env.example            # Plantilla de variables de entorno seguras
+├── .gitignore              # Archivos excluidos del control de versiones Git
+├── docker-compose.yml      # Orquestación de servicios (Frontend + MariaDB)
+├── Dockerfile              # Construcción multi-etapa para Nginx
+├── nginx.conf              # Configuración de Nginx y enrutamiento SPA
+├── package.json            # Dependencias del proyecto
+└── README.md               # Documentación general
+```
+
+### Propósito de la carpeta `services`:
+En Angular, los servicios centralizan la lógica de datos y negocio fuera de los componentes visuales:
+* **`auth.service.ts`**: Administra el inicio de sesión, la persistencia en `localStorage`, la verificación de usuario autenticado (`isAuthenticated`) y el cierre de sesión (`logout`).
+* **`motel.service.ts`**: Centraliza el catálogo de moteles (`getMoteles`, `getMotelById`). Al momento de conectar una API REST externa, solo se actualiza este servicio sin necesidad de reescribir la interfaz de usuario.
+
+---
+
+## Credenciales de Demostración
+
+Para acceder desde la interfaz web:
+* **Usuario:** `admin`
+* **Contraseña:** `123456`
