@@ -128,7 +128,7 @@ export class LoginPage implements OnInit {
     this.cdr.markForCheck();
   }
 
-  ingresar() {
+  async ingresar() {
     this.limpiarErrores();
     this.mensajeExito = '';
 
@@ -146,8 +146,9 @@ export class LoginPage implements OnInit {
     this.cargando = true;
     this.cdr.markForCheck();
 
-    setTimeout(() => {
-      const res = this.authService.login(u, p);
+    try {
+      const res = await this.authService.login(u, p);
+      this.cargando = false;
 
       if (res.success) {
         if (this.recordarme) {
@@ -155,10 +156,8 @@ export class LoginPage implements OnInit {
         } else {
           localStorage.removeItem(this.STORAGE_KEY);
         }
-        this.cargando = false;
         this.router.navigate(['/home']);
       } else {
-        this.cargando = false;
         this.huboError = true;
 
         if (res.field === 'user') {
@@ -166,16 +165,20 @@ export class LoginPage implements OnInit {
         } else if (res.field === 'password') {
           this.errorClave = res.message || 'Contraseña incorrecta.';
         } else {
-          this.errorUsuario = 'Usuario incorrecto.';
-          this.errorClave = 'Contraseña incorrecta.';
+          this.errorUsuario = res.message || 'Usuario incorrecto.';
+          this.errorClave = res.message ? '' : 'Contraseña incorrecta.';
         }
-
-        this.cdr.markForCheck();
       }
-    }, 350);
+    } catch {
+      this.cargando = false;
+      this.huboError = true;
+      this.errorUsuario = 'Error al comunicarse con el servidor.';
+    }
+
+    this.cdr.markForCheck();
   }
 
-  registrarse() {
+  async registrarse() {
     this.limpiarErrores();
     this.mensajeExito = '';
 
@@ -223,9 +226,8 @@ export class LoginPage implements OnInit {
     this.cargando = true;
     this.cdr.markForCheck();
 
-    setTimeout(() => {
-      const res = this.authService.register(nombre, usuario, clave);
-
+    try {
+      const res = await this.authService.register(nombre, usuario, clave);
       this.cargando = false;
 
       if (res.success) {
@@ -244,8 +246,12 @@ export class LoginPage implements OnInit {
         else if (res.field === 'password') this.errorRegClave = res.message;
         else this.errorRegUsuario = res.message;
       }
+    } catch {
+      this.cargando = false;
+      this.huboError = true;
+      this.errorRegUsuario = 'Error al comunicarse con el servidor.';
+    }
 
-      this.cdr.markForCheck();
-    }, 400);
+    this.cdr.markForCheck();
   }
 }

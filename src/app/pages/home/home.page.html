@@ -1,5 +1,11 @@
 <ion-header class="ion-no-border">
   <ion-toolbar class="main-toolbar">
+    <ion-buttons slot="start">
+      <button class="btn-menu" (click)="toggleMenu()" aria-label="Abrir menú">
+        <ion-icon name="menu"></ion-icon>
+      </button>
+    </ion-buttons>
+
     <ion-title class="app-title">Motel Map</ion-title>
 
     <ion-buttons slot="end">
@@ -31,27 +37,127 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="page-content">
+<ion-content class="page-content">
 
-  <div class="content-container">
-    <div class="header-section">
-      <h1 class="page-title">Moteles Disponibles</h1>
-      <p class="page-subtitle">Explora las opciones y reserva fácilmente</p>
+  <div class="fondo-oscuro" *ngIf="menuAbierto" (click)="cerrarMenu()"></div>
+
+  <aside class="menu-lateral" [class.abierto]="menuAbierto">
+    <nav class="lista-opciones">
+      <button 
+        class="opcion-menu" 
+        [class.activa]="seccionActual === 'moteles'" 
+        (click)="cambiarSeccion('moteles')">
+        <ion-icon name="home"></ion-icon>
+        <span>INICIO</span>
+      </button>
+
+      <button 
+        class="opcion-menu" 
+        [class.activa]="seccionActual === 'cerca'" 
+        (click)="cambiarSeccion('cerca')">
+        <ion-icon name="navigate"></ion-icon>
+        <span>MAPA</span>
+      </button>
+
+      <button 
+        class="opcion-menu" 
+        [class.activa]="seccionActual === 'reservas'" 
+        (click)="cambiarSeccion('reservas')">
+        <ion-icon name="calendar"></ion-icon>
+        <span>RESERVAS</span>
+      </button>
+
+      <button 
+        class="opcion-menu" 
+        [class.activa]="seccionActual === 'perfil'" 
+        (click)="cambiarSeccion('perfil')">
+        <ion-icon name="person"></ion-icon>
+        <span>PERFIL</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="content-container">
+
+    <div *ngIf="seccionActual === 'moteles'">
+      <div class="header-section">
+        <h1 class="page-title">Moteles Disponibles</h1>
+        <p class="page-subtitle">Explora las opciones y reserva fácilmente</p>
+      </div>
+
+      <div class="cards-grid">
+        <app-motel-card 
+          *ngFor="let item of moteles"
+          [motel]="item"
+          (verDetalle)="ver($event)">
+        </app-motel-card>
+      </div>
     </div>
 
-    <div class="cards-grid">
-      <app-motel-card 
-        *ngFor="let item of moteles"
-        [motel]="item"
-        (verDetalle)="ver($event)">
-      </app-motel-card>
+    <div *ngIf="seccionActual === 'cerca'" class="tarjeta-seccion">
+      <ion-icon name="navigate" class="icono-destacado"></ion-icon>
+      <h2>Geolocalización: Cerca de Mí</h2>
+      <p>Buscando moteles en un radio cercano a tu ubicación actual...</p>
+      <button class="btn-negro" (click)="cambiarSeccion('moteles')">Ver catálogo completo</button>
     </div>
-  </div>
 
-  <ion-modal [isOpen]="modal" (didDismiss)="cerrar()" class="custom-detail-modal">
+    <div *ngIf="seccionActual === 'reservas'">
+      <div class="header-section">
+        <h1 class="page-title">Mis Reservas</h1>
+        <p class="page-subtitle">Historial de reservas guardadas en la base de datos</p>
+      </div>
+
+      <div class="tabla-contenedor" *ngIf="listaReservas.length > 0">
+        <table class="tabla-reservas">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Motel</th>
+              <th>Dirección</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Tarifa</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of listaReservas; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td class="col-nombre">{{ r.motel_nombre }}</td>
+              <td>{{ r.direccion }}</td>
+              <td>{{ r.fecha }}</td>
+              <td><span class="badge-hora">{{ r.hora }}</span></td>
+              <td class="col-precio">{{ r.precio }}</td>
+              <td><span class="badge-confirmado">Confirmada</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tarjeta-seccion" *ngIf="listaReservas.length === 0 && !cargandoReservas">
+        <ion-icon name="calendar" class="icono-destacado"></ion-icon>
+        <h2>Sin Reservas</h2>
+        <p>Aún no tienes reservas registradas en la base de datos.</p>
+        <button class="btn-negro" (click)="cambiarSeccion('moteles')">Explorar y Reservar</button>
+      </div>
+    </div>
+
+    <div *ngIf="seccionActual === 'perfil'" class="tarjeta-seccion tarjeta-perfil">
+      <div class="avatar-grande">
+        <ion-icon name="person"></ion-icon>
+      </div>
+      <h2>{{ usuario?.name || usuario?.username }}</h2>
+      <p><strong>Usuario:</strong> {{ usuario?.username }}</p>
+      <p><strong>Rol en el sistema:</strong> {{ usuario?.role }}</p>
+      <button class="btn-negro" (click)="salir()">Cerrar Sesión</button>
+    </div>
+
+  </main>
+
+  <ion-modal [isOpen]="modal" (didDismiss)="cerrarModal()" class="custom-detail-modal">
     <ng-template>
       <div class="modal-card-container" *ngIf="motel">
-        <button type="button" class="btn-modal-close" (click)="cerrar()" aria-label="Cerrar">
+        <button type="button" class="btn-modal-close" (click)="cerrarModal()" aria-label="Cerrar">
           <ion-icon name="close"></ion-icon>
         </button>
 
@@ -80,60 +186,45 @@
               </div>
             </div>
 
-            <div class="amenities-row">
-              <span class="amenity-chip">
-                <ion-icon name="checkmark"></ion-icon>
-                <span>Ambiente Privado</span>
-              </span>
-              <span class="amenity-chip">
-                <ion-icon name="checkmark"></ion-icon>
-                <span>Servicio 24 Horas</span>
-              </span>
-            </div>
-
             <div class="modal-description-box">
               <span class="desc-label">Descripción</span>
               <p class="desc-text">{{ motel.descripcion }}</p>
             </div>
 
             <div class="reserva-inline-box">
-              <div class="reserva-grid">
-                <div class="campo-item">
-                  <label class="campo-label" for="reserva-fecha">
-                    <ion-icon name="calendar"></ion-icon>
-                    <span>Fecha</span>
-                  </label>
-                  <input 
-                    id="reserva-fecha"
-                    type="date" 
-                    class="campo-input" 
-                    [(ngModel)]="fecha" 
-                  />
-                </div>
-
-                <div class="campo-item">
-                  <label class="campo-label" for="reserva-hora">
-                    <ion-icon name="time"></ion-icon>
-                    <span>Hora de llegada</span>
-                  </label>
-                  <select 
-                    id="reserva-hora"
-                    class="campo-input campo-select" 
-                    [(ngModel)]="hora">
-                    <option *ngFor="let h of horas" [value]="h">{{ h }}</option>
-                  </select>
-                </div>
+              <div class="campo-item">
+                <label class="campo-label" for="reserva-fecha">
+                  <ion-icon name="calendar"></ion-icon>
+                  <span>Fecha de llegada</span>
+                </label>
+                <input 
+                  id="reserva-fecha"
+                  type="date" 
+                  class="campo-input" 
+                  [(ngModel)]="fecha" 
+                />
               </div>
 
-              <div class="pills-hora-wrap">
-                <button 
-                  type="button" 
-                  class="pill-hora" 
-                  *ngFor="let p of ['Ahora', 'En 1 hora', '10:00 PM', '11:00 PM', '12:00 AM']"
-                  [class.pill-activa]="hora === p"
-                  (click)="hora = p">
-                  {{ p }}
-                </button>
+              <div class="campo-item">
+                <label class="campo-label" for="reserva-hora">
+                  <ion-icon name="time"></ion-icon>
+                  <span>Hora de llegada</span>
+                </label>
+                <div class="hora-input-grupo">
+                  <input 
+                    id="reserva-hora"
+                    type="text" 
+                    class="campo-input input-hora-texto" 
+                    placeholder="Ej: 08:30" 
+                    [(ngModel)]="horaValor" 
+                  />
+                  <select 
+                    class="campo-input select-am-pm" 
+                    [(ngModel)]="periodo">
+                    <option value="PM">PM</option>
+                    <option value="AM">AM</option>
+                  </select>
+                </div>
               </div>
             </div>
 

@@ -6,6 +6,24 @@ services:
       - "8080:80"
     restart: unless-stopped
     depends_on:
+      - backend
+    networks:
+      - motel-net
+
+  backend:
+    build: ./backend
+    container_name: motel-backend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    environment:
+      - DB_HOST=database
+      - DB_PORT=3306
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_DATABASE=${DB_DATABASE}
+      - PORT=3000
+    depends_on:
       - database
     networks:
       - motel-net

@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface UserSession {
+  id?: number;
   username: string;
   name: string;
   role: string;
@@ -13,63 +17,38 @@ export interface UserSession {
 })
 export class AuthService {
   private readonly STORAGE_KEY = 'motel_map_session';
-  private readonly USERS_KEY = 'motel_registered_users';
   private router = inject(Router);
+  private http = inject(HttpClient);
 
-  private getRegisteredUsers(): Array<{ username: string; password: string; name: string; role: string; createdAt: string }> {
-    const data = localStorage.getItem(this.USERS_KEY);
-    if (!data) return [];
-    try {
-      return JSON.parse(data);
-    } catch {
-      return [];
-    }
-  }
-
-  register(name: string, username: string, password: string): { success: boolean; message: string; field?: 'name' | 'user' | 'password' } {
+  async register(name: string, username: string, password: string): Promise<{ success: boolean; message: string; field?: 'name' | 'user' | 'password' }> {
     const trimmedName = name.trim();
     const trimmedUser = username.trim().toLowerCase();
     const trimmedPass = password.trim();
 
-    if (!trimmedName) {
-      return { success: false, message: 'Por favor ingresa tu nombre completo.', field: 'name' };
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; message: string; field?: 'name' | 'user' | 'password' }>(
+          `${environment.apiUrl}/auth/register`,
+          { name: trimmedName, username: trimmedUser, password: trimmedPass }
+        )
+      );
+      return res;
+    } catch (err: any) {
+      if (err.error && err.error.message) {
+        return {
+          success: false,
+          message: err.error.message,
+          field: err.error.field
+        };
+      }
+      return {
+        success: false,
+        message: 'No se pudo conectar con el servidor de base de datos.'
+      };
     }
-    if (!trimmedUser) {
-      return { success: false, message: 'Por favor ingresa un nombre de usuario.', field: 'user' };
-    }
-    if (trimmedUser.length < 3) {
-      return { success: false, message: 'El usuario debe tener al menos 3 caracteres.', field: 'user' };
-    }
-    if (!trimmedPass) {
-      return { success: false, message: 'Por favor ingresa una contraseña.', field: 'password' };
-    }
-    if (trimmedPass.length < 6) {
-      return { success: false, message: 'La contraseña debe tener al menos 6 caracteres.', field: 'password' };
-    }
-
-    if (trimmedUser === 'admin') {
-      return { success: false, message: 'El usuario "admin" ya está reservado.', field: 'user' };
-    }
-
-    const users = this.getRegisteredUsers();
-    const exists = users.some(u => u.username.toLowerCase() === trimmedUser);
-    if (exists) {
-      return { success: false, message: 'Este nombre de usuario ya está registrado.', field: 'user' };
-    }
-
-    users.push({
-      name: trimmedName,
-      username: trimmedUser,
-      password: trimmedPass,
-      role: 'cliente',
-      createdAt: new Date().toISOString()
-    });
-
-    localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
-    return { success: true, message: '¡Cuenta creada con éxito! Ahora puedes iniciar sesión.' };
   }
 
-  login(username: string, password: string): { success: boolean; message?: string; field?: 'user' | 'password' | 'both' } {
+  async login(username: string, password: string): Promise<{ success: boolean; message?: string; field?: 'user' | 'password' | 'both' }> {
     const trimmedUser = username.trim().toLowerCase();
     const trimmedPass = password.trim();
 
@@ -83,44 +62,37 @@ export class AuthService {
       return { success: false, message: 'Por favor ingresa tu contraseña.', field: 'password' };
     }
 
-    if (trimmedUser === 'admin' && trimmedPass === '123456') {
-      const session: UserSession = {
-        username: 'admin',
-        name: 'Administrador',
-        role: 'Super Admin',
-        loginTime: new Date().toISOString()
-      };
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(session));
-      return { success: true };
-    }
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; message?: string; user?: UserSession; field?: 'user' | 'password' | 'both' }>(
+          `${environment.apiUrl}/auth/login`,
+          { username: trimmedUser, password: trimmedPass }
+        )
+      );
 
-    const users = this.getRegisteredUsers();
-    const found = users.find(u => u.username.toLowerCase() === trimmedUser);
-
-    if (found) {
-      if (found.password === trimmedPass) {
-        const session: UserSession = {
-          username: found.username,
-          name: found.name,
-          role: found.role,
-          loginTime: new Date().toISOString()
-        };
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(session));
+      if (res.success && res.user) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(res.user));
         return { success: true };
-      } else {
-        return { success: false, message: 'Contraseña incorrecta.', field: 'password' };
       }
-    }
 
-    if (trimmedUser === 'admin') {
-      return { success: false, message: 'Contraseña incorrecta.', field: 'password' };
+      return {
+        success: false,
+        message: res.message || 'Error al iniciar sesión.',
+        field: res.field
+      };
+    } catch (err: any) {
+      if (err.error && err.error.message) {
+        return {
+          success: false,
+          message: err.error.message,
+          field: err.error.field
+        };
+      }
+      return {
+        success: false,
+        message: 'No se pudo conectar con el servidor de base de datos.'
+      };
     }
-
-    return { 
-      success: false, 
-      message: 'El usuario no está registrado.', 
-      field: 'user' 
-    };
   }
 
   logout(): void {

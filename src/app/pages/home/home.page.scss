@@ -7,7 +7,25 @@
   --background: #000000;
   --color: #ffffff;
   border-bottom: 1px solid #1a1a1a;
-  padding: 0 16px;
+  padding: 0 14px;
+
+  .btn-menu {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.6rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+  }
 
   .app-title {
     font-weight: 700;
@@ -34,8 +52,7 @@
     transition: background-color 0.15s ease;
 
     &:hover,
-    &:focus,
-    &.active {
+    &:focus {
       background: rgba(255, 255, 255, 0.14);
     }
 
@@ -56,7 +73,6 @@
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.15);
       color: #ffffff;
-      transition: background-color 0.15s ease;
 
       ion-icon {
         font-size: 1.35rem;
@@ -96,45 +112,102 @@ ion-popover.user-popover-custom {
   background: transparent;
   border-radius: 8px;
   font-size: 0.92rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #1e293b;
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease;
 
   .item-icon {
     font-size: 1.25rem;
-    color: #334155;
-    flex-shrink: 0;
-  }
-
-  .item-text {
-    flex: 1;
-  }
-
-  &:hover {
-    background: #f1f5f9;
     color: #0f172a;
-
-    .item-icon {
-      color: #0f172a;
-    }
   }
 
   &.item-logout {
-    background: #f0f7ff;
-    color: #0369a1;
+    color: #dc2626;
 
     .item-icon {
-      color: #0284c7;
+      color: #dc2626;
     }
 
     &:hover {
-      background: #e0f2fe;
-      color: #0369a1;
+      background: #fee2e2;
+    }
+  }
+}
 
-      .item-icon {
-        color: #0369a1;
+.fondo-oscuro {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 998;
+}
+
+.menu-lateral {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  bottom: 0;
+  width: 250px;
+  background: #ffffff;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+  border-right: 1px solid #e2e8f0;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease-in-out;
+
+  &.abierto {
+    transform: translateX(0);
+  }
+
+  .lista-opciones {
+    padding: 24px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .opcion-menu {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #475569;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      ion-icon {
+        font-size: 1.25rem;
+        color: #64748b;
+      }
+
+      &:hover {
+        background: #f1f5f9;
+        color: #000000;
+
+        ion-icon {
+          color: #000000;
+        }
+      }
+
+      &.activa {
+        background: #000000;
+        color: #ffffff;
+
+        ion-icon {
+          color: #ffffff;
+        }
       }
     }
   }
@@ -142,25 +215,26 @@ ion-popover.user-popover-custom {
 
 .content-container {
   width: 100%;
-  max-width: 1550px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 36px 32px;
+  padding: 36px 24px;
   box-sizing: border-box;
 }
 
 .header-section {
   text-align: center;
-  margin-bottom: 36px;
+  margin-bottom: 32px;
 
   .page-title {
     font-size: 2rem;
     font-weight: 800;
     color: #000000;
     margin: 0 0 8px 0;
+    letter-spacing: -0.5px;
   }
 
   .page-subtitle {
-    font-size: 1.05rem;
+    font-size: 1rem;
     color: #64748b;
     margin: 0;
   }
@@ -168,8 +242,8 @@ ion-popover.user-popover-custom {
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
   width: 100%;
 }
 
@@ -179,28 +253,160 @@ ion-popover.user-popover-custom {
   }
 }
 
+.tarjeta-seccion {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 45px 24px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  max-width: 520px;
+  margin: 40px auto;
+
+  .icono-destacado {
+    font-size: 3.5rem;
+    color: #000000;
+    margin-bottom: 14px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #000000;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin-bottom: 22px;
+  }
+
+  .btn-negro {
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: #1e293b;
+    }
+  }
+
+  &.tarjeta-perfil {
+    .avatar-grande {
+      width: 76px;
+      height: 76px;
+      background: #000000;
+      color: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 16px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+    }
+
+    p {
+      margin: 8px 0;
+      font-size: 1rem;
+      color: #334155;
+    }
+  }
+}
+
+.tabla-contenedor {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+  margin-top: 10px;
+}
+
+.tabla-reservas {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+
+  th {
+    background: #000000;
+    color: #ffffff;
+    padding: 14px 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background: #f8fafc;
+  }
+
+  .col-nombre {
+    font-weight: 700;
+    color: #000000;
+  }
+
+  .col-precio {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .badge-hora {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .badge-confirmado {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #000000;
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
+
 ion-modal.custom-detail-modal {
   --width: 92%;
-  --max-width: 520px;
+  --max-width: 500px;
   --height: auto;
   --max-height: 90vh;
   --border-radius: 20px;
-  --box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
 
   &::part(content) {
     border-radius: 20px;
     overflow: hidden;
     background: #ffffff;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
   }
 }
 
 .modal-card-container {
   position: relative;
   width: 100%;
-  max-height: 90vh;
   display: flex;
   flex-direction: column;
   background: #ffffff;
@@ -216,9 +422,7 @@ ion-modal.custom-detail-modal {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: #ffffff;
   display: flex;
@@ -226,16 +430,9 @@ ion-modal.custom-detail-modal {
   justify-content: center;
   font-size: 1.3rem;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  transition: background-color 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: rgba(15, 23, 42, 0.9);
-    transform: scale(1.08);
-  }
-
-  &:active {
-    transform: scale(0.95);
+    background: #000000;
   }
 }
 
@@ -244,116 +441,74 @@ ion-modal.custom-detail-modal {
   display: flex;
   flex-direction: column;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: 90vh;
   overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-
-  /* Sleek modern scrollbar */
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 9999px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-  }
+  max-height: 88vh;
 }
 
 .modal-hero {
-  flex-shrink: 0;
   position: relative;
   width: 100%;
-  height: 220px;
-  min-height: 220px;
-  overflow: hidden;
-  background: #0f172a;
+  height: 200px;
+  background: #000000;
 
   .hero-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
   }
 
   .hero-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
-    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
   }
 
   .hero-badges {
     position: absolute;
-    bottom: 14px;
-    left: 16px;
-    right: 16px;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    pointer-events: none;
 
     .badge-pill {
-      pointer-events: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 9999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
 
       &.badge-rating {
-        background: rgba(15, 23, 42, 0.85);
+        background: rgba(0, 0, 0, 0.85);
         color: #fbbf24;
-        border: 1px solid rgba(255, 255, 255, 0.15);
 
         ion-icon {
-          font-size: 0.95rem;
           color: #fbbf24;
         }
       }
 
       &.badge-price {
         background: #ffffff;
-        color: #0f172a;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        color: #000000;
       }
     }
   }
 }
 
 .modal-content-body {
-  flex-shrink: 0;
-  padding: 22px 22px 26px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 
   .modal-title-row {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
     .modal-title {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      color: #0f172a;
-      margin: 0;
-      letter-spacing: -0.3px;
+      color: #000000;
+      margin: 0 0 4px 0;
     }
 
     .modal-location {
@@ -364,31 +519,7 @@ ion-modal.custom-detail-modal {
       color: #64748b;
 
       ion-icon {
-        font-size: 1.1rem;
-        color: #0284c7;
-      }
-    }
-  }
-
-  .amenities-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    .amenity-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: #f1f5f9;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #334155;
-
-      ion-icon {
-        font-size: 1rem;
-        color: #475569;
+        color: #000000;
       }
     }
   }
@@ -396,46 +527,34 @@ ion-modal.custom-detail-modal {
   .modal-description-box {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    border-radius: 10px;
+    padding: 12px 14px;
 
     .desc-label {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
       color: #64748b;
+      display: block;
+      margin-bottom: 4px;
     }
 
     .desc-text {
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.9rem;
       color: #334155;
       margin: 0;
+      line-height: 1.45;
     }
   }
 
   .reserva-inline-box {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 14px 16px;
-
-    .reserva-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-
-      @media (max-width: 440px) {
-        grid-template-columns: 1fr;
-      }
-    }
+    border-radius: 12px;
+    padding: 14px;
 
     .campo-item {
       display: flex;
@@ -446,68 +565,46 @@ ion-modal.custom-detail-modal {
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
         color: #475569;
 
         ion-icon {
-          font-size: 0.95rem;
-          color: #0f172a;
+          color: #000000;
         }
       }
 
       .campo-input {
         width: 100%;
         box-sizing: border-box;
-        padding: 9px 11px;
+        padding: 8px 10px;
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
         font-size: 0.88rem;
-        font-family: inherit;
-        color: #0f172a;
+        color: #000000;
         outline: none;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
         &:focus {
           border-color: #000000;
-          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
         }
       }
 
-      .campo-select {
-        cursor: pointer;
-      }
-    }
+      .hora-input-grupo {
+        display: flex;
+        gap: 8px;
 
-    .pills-hora-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-
-      .pill-hora {
-        padding: 5px 11px;
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 9999px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #334155;
-        cursor: pointer;
-        transition: all 0.15s ease;
-
-        &:hover {
-          background: #f1f5f9;
-          border-color: #94a3b8;
-          color: #0f172a;
+        .input-hora-texto {
+          flex: 1;
         }
 
-        &.pill-activa {
-          background: #000000;
-          border-color: #000000;
-          color: #ffffff;
+        .select-am-pm {
+          width: 75px;
+          flex-shrink: 0;
+          cursor: pointer;
+          font-weight: 700;
+          text-align: center;
         }
       }
     }
@@ -515,58 +612,26 @@ ion-modal.custom-detail-modal {
 
   .btn-reserve-action {
     width: 100%;
-    margin-top: 6px;
-    padding: 14px 20px;
+    padding: 14px;
     background: #000000;
     color: #ffffff;
     border: none;
-    border-radius: 12px;
-    font-size: 0.98rem;
+    border-radius: 10px;
+    font-size: 1rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-    transition: all 0.2s ease;
+    transition: background 0.15s ease;
 
     &:hover {
       background: #1e293b;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-    }
-
-    &:active {
-      transform: translateY(0);
     }
 
     ion-icon {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
     }
-  }
-}
-
-@media (max-height: 720px) {
-  ion-modal.custom-detail-modal {
-    --max-height: 94vh;
-  }
-
-  .modal-card-container {
-    max-height: 94vh;
-  }
-
-  .modal-card-wrapper {
-    max-height: 94vh;
-  }
-
-  .modal-hero {
-    height: 180px;
-    min-height: 180px;
-  }
-
-  .modal-content-body {
-    padding: 16px 18px 20px;
-    gap: 14px;
   }
 }
