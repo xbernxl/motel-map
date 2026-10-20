@@ -299,9 +299,12 @@ ion-popover.user-popover-custom {
   }
 
   &.tarjeta-perfil {
+    max-width: 480px;
+    padding: 36px 28px;
+
     .avatar-grande {
-      width: 76px;
-      height: 76px;
+      width: 80px;
+      height: 80px;
       background: #000000;
       color: #ffffff;
       border-radius: 50%;
@@ -309,13 +312,256 @@ ion-popover.user-popover-custom {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.2rem;
+      font-size: 2.4rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
     }
 
-    p {
-      margin: 8px 0;
-      font-size: 1rem;
-      color: #334155;
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 16px;
+    }
+
+    .perfil-datos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      text-align: left;
+
+      .perfil-dato-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+
+        .dato-label {
+          color: #64748b;
+          font-weight: 600;
+        }
+
+        .dato-valor {
+          color: #0f172a;
+          font-weight: 700;
+        }
+
+        .badge-rol {
+          display: inline-block;
+          padding: 3px 10px;
+          border-radius: 20px;
+          background: #000000;
+          color: #ffffff;
+          font-size: 0.78rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+      }
+    }
+
+    .perfil-cambio-clave-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 22px 20px;
+      margin-bottom: 24px;
+      text-align: left;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+
+      .cambio-clave-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+
+        ion-icon {
+          font-size: 1.25rem;
+          color: #000000;
+        }
+
+        h3 {
+          margin: 0;
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: #000000;
+        }
+      }
+
+      .cambio-clave-desc {
+        font-size: 0.84rem;
+        color: #64748b;
+        margin: 0 0 16px 0;
+      }
+
+      .campo-perfil {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+
+        label {
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: #334155;
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+
+        .input-password-wrap {
+          position: relative;
+          display: flex;
+          align-items: center;
+          width: 100%;
+
+          .input-perfil {
+            padding-right: 42px;
+          }
+
+          .btn-eye {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: none;
+            color: #64748b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            &:hover {
+              color: #000000;
+            }
+          }
+        }
+
+        .input-perfil {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 11px 14px;
+          background: #f8fafc;
+          border: 1.5px solid #cbd5e1;
+          border-radius: 10px;
+          font-size: 0.92rem;
+          color: #000000;
+          outline: none;
+          transition: all 0.15s ease;
+
+          &:focus {
+            background: #ffffff;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+          }
+
+          &::placeholder {
+            color: #94a3b8;
+          }
+        }
+      }
+
+      .mensaje-error-perfil {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 14px;
+
+        ion-icon {
+          font-size: 1.1rem;
+          flex-shrink: 0;
+        }
+      }
+
+      .mensaje-exito-perfil {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #16a34a;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 14px;
+
+        ion-icon {
+          font-size: 1.1rem;
+          flex-shrink: 0;
+        }
+      }
+
+      .btn-cambiar-clave {
+        width: 100%;
+        padding: 12px 16px;
+        background: #000000;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+
+        &:hover:not(:disabled) {
+          background: #1e293b;
+        }
+
+        &:disabled {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+
+        ion-icon {
+          font-size: 1.15rem;
+        }
+      }
+    }
+
+    .perfil-acciones {
+      width: 100%;
+
+      .btn-logout-perfil {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: transparent;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        ion-icon {
+          font-size: 1.2rem;
+        }
+
+        &:hover {
+          background: #fef2f2;
+          border-color: #dc2626;
+        }
+      }
     }
   }
 }
@@ -626,8 +872,13 @@ ion-modal.custom-detail-modal {
     cursor: pointer;
     transition: background 0.15s ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background: #1e293b;
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
     }
 
     ion-icon {

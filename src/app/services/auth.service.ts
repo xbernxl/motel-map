@@ -95,6 +95,29 @@ export class AuthService {
     }
   }
 
+  async changePassword(userId: number, newPassword: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; message: string }>(
+          `${environment.apiUrl}/auth/change-password`,
+          { userId, newPassword: newPassword.trim() }
+        )
+      );
+      return res;
+    } catch (err: any) {
+      if (err.error && err.error.message) {
+        return {
+          success: false,
+          message: err.error.message
+        };
+      }
+      return {
+        success: false,
+        message: 'No se pudo actualizar la contraseña. Revisa tu conexión.'
+      };
+    }
+  }
+
   logout(): void {
     localStorage.removeItem(this.STORAGE_KEY);
     this.router.navigate(['/login']);

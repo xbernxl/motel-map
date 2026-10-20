@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -12,7 +12,10 @@ import {
   IonIcon,
   IonModal,
   IonToast,
-  IonPopover
+  IonPopover,
+  IonSpinner,
+  AlertController,
+  ToastController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -26,7 +29,12 @@ import {
   checkmark,
   location,
   star,
-  time
+  time,
+  checkmarkCircle,
+  lockClosed,
+  eye,
+  eyeOff,
+  alertCircle
 } from 'ionicons/icons';
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
 import { Motel } from '../../interface/motel.interface';
@@ -51,6 +59,7 @@ import { environment } from '../../../environments/environment';
     IonModal,
     IonToast,
     IonPopover,
+    IonSpinner,
     MotelCardComponent
   ]
 })
@@ -63,6 +72,7 @@ export class HomePage implements OnInit {
   motel: Motel | null = null;
   listaReservas: any[] = [];
   cargandoReservas = false;
+  guardandoReserva = false;
 
   fecha = '';
   horaValor = '08:00';
@@ -72,9 +82,20 @@ export class HomePage implements OnInit {
   toast = false;
   mensaje = '';
 
+  // Variables para cambio de contraseña en Perfil
+  nuevaClave = '';
+  confirmarClave = '';
+  verNuevaClave = false;
+  cambiandoClave = false;
+  errorClavePerfil = '';
+  exitoClavePerfil = '';
+
   private motelService = inject(MotelService);
   private authService = inject(AuthService);
   private http = inject(HttpClient);
+  private alertCtrl = inject(AlertController);
+  private toastCtrl = inject(ToastController);
+  private cdr = inject(ChangeDetectorRef);
 
   constructor() {
     addIcons({
@@ -88,7 +109,12 @@ export class HomePage implements OnInit {
       checkmark,
       location,
       star,
-      time
+      time,
+      checkmarkCircle,
+      lockClosed,
+      eye,
+      eyeOff,
+      alertCircle
     });
   }
 
@@ -112,6 +138,7 @@ export class HomePage implements OnInit {
       this.listaReservas = [];
     }
     this.cargandoReservas = false;
+    this.cdr.markForCheck();
   }
 
   toggleMenu() {
@@ -128,6 +155,7 @@ export class HomePage implements OnInit {
     if (seccion === 'reservas') {
       this.cargarReservas();
     }
+    this.cdr.markForCheck();
   }
 
   ver(m: Motel) {
@@ -136,34 +164,144 @@ export class HomePage implements OnInit {
     this.horaValor = '08:00';
     this.periodo = 'PM';
     this.modal = true;
+    this.cdr.markForCheck();
   }
 
   cerrarModal() {
     this.modal = false;
+    this.cdr.markForCheck();
   }
 
   async confirmar() {
-    if (!this.motel) return;
+    if (!this.motel || this.guardandoReserva) return;
 
+    const motelSeleccionado = this.motel;
     const horaFinal = this.horaValor.trim() ? `${this.horaValor.trim()} ${this.periodo}` : `08:00 ${this.periodo}`;
     const usuarioId = this.usuario?.id || 1;
+    const fechaReserva = this.fecha;
+
+    this.guardandoReserva = true;
+    this.cdr.markForCheck();
 
     try {
       await firstValueFrom(
         this.http.post(`${environment.apiUrl}/reservas`, {
-          motel_id: this.motel.id,
+          motel_id: motelSeleccionado.id,
           usuario_id: usuarioId,
-          fecha: this.fecha,
+          fecha: fechaReserva,
           hora: horaFinal
         })
       );
-      this.mensaje = `¡Reserva guardada con éxito en ${this.motel.nombre}!`;
-      this.toast = true;
+
+      // 1. Cerrar modal de reserva
       this.modal = false;
+      this.guardandoReserva = false;
+      this.cdr.markForCheck();
+
+      // 2. Actualizar lista de reservas
       this.cargarReservas();
+
+      // 3. Mostrar alerta nativa de confirmación
+      const alerta = await this.alertCtrl.create({
+        header: '¡Reserva Confirmada!',
+        subHeader: motelSeleccionado.nombre,
+        message: `Tu reserva para el día ${fechaReserva} a las ${horaFinal} ha sido guardada exitosamente en la base de datos.`,
+        backdropDismiss: false,
+        buttons: [
+          {
+            text: 'Ver Mis Reservas',
+            handler: () => {
+              this.cambiarSeccion('reservas');
+            }
+          },
+          {
+            text: 'Aceptar',
+            role: 'confirm'
+          }
+        ]
+      });
+      await alerta.present();
+
+    } catch (error: any) {
+      console.error('[CONFIRMAR RESERVA ERROR]', error);
+      this.guardandoReserva = false;
+      this.cdr.markForCheck();
+
+      const alertaError = await this.alertCtrl.create({
+        header: 'Error al Reservar',
+        message: 'No se pudo guardar la reserva en la base de datos. Por favor verifica e intenta nuevamente.',
+        buttons: ['Aceptar']
+      });
+      await alertaError.present();
+    }
+  }
+
+  toggleVerNuevaClave() {
+    this.verNuevaClave = !this.verNuevaClave;
+  }
+
+  limpiarErrorPerfil() {
+    this.errorClavePerfil = '';
+    this.exitoClavePerfil = '';
+  }
+
+  async actualizarContrasena() {
+    this.errorClavePerfil = '';
+    this.exitoClavePerfil = '';
+
+    const pass = this.nuevaClave.trim();
+    const conf = this.confirmarClave.trim();
+
+    if (!pass) {
+      this.errorClavePerfil = 'Por favor ingresa la nueva contraseña.';
+      this.cdr.markForCheck();
+      return;
+    }
+    if (pass.length < 4) {
+      this.errorClavePerfil = 'La contraseña debe tener al menos 4 caracteres.';
+      this.cdr.markForCheck();
+      return;
+    }
+    if (pass !== conf) {
+      this.errorClavePerfil = 'Las contraseñas no coinciden.';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    const userId = this.usuario?.id;
+    if (!userId) {
+      this.errorClavePerfil = 'No se encontró la sesión del usuario.';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.cambiandoClave = true;
+    this.cdr.markForCheck();
+
+    try {
+      const res = await this.authService.changePassword(userId, pass);
+      this.cambiandoClave = false;
+
+      if (res.success) {
+        this.nuevaClave = '';
+        this.confirmarClave = '';
+        this.exitoClavePerfil = res.message;
+        this.cdr.markForCheck();
+
+        const alerta = await this.alertCtrl.create({
+          header: '¡Contraseña Actualizada!',
+          message: 'Tu contraseña ha sido guardada exitosamente en la base de datos.',
+          buttons: ['Aceptar']
+        });
+        await alerta.present();
+      } else {
+        this.errorClavePerfil = res.message;
+        this.cdr.markForCheck();
+      }
     } catch {
-      this.mensaje = `Error al guardar la reserva en la base de datos.`;
-      this.toast = true;
+      this.cambiandoClave = false;
+      this.errorClavePerfil = 'Error de conexión al actualizar la contraseña.';
+      this.cdr.markForCheck();
     }
   }
 

@@ -53,18 +53,18 @@
 
       <button 
         class="opcion-menu" 
-        [class.activa]="seccionActual === 'cerca'" 
-        (click)="cambiarSeccion('cerca')">
-        <ion-icon name="navigate"></ion-icon>
-        <span>MAPA</span>
-      </button>
-
-      <button 
-        class="opcion-menu" 
         [class.activa]="seccionActual === 'reservas'" 
         (click)="cambiarSeccion('reservas')">
         <ion-icon name="calendar"></ion-icon>
         <span>RESERVAS</span>
+      </button>
+
+      <button 
+        class="opcion-menu" 
+        [class.activa]="seccionActual === 'cerca'" 
+        (click)="cambiarSeccion('cerca')">
+        <ion-icon name="navigate"></ion-icon>
+        <span>MAPA</span>
       </button>
 
       <button 
@@ -147,9 +147,73 @@
         <ion-icon name="person"></ion-icon>
       </div>
       <h2>{{ usuario?.name || usuario?.username }}</h2>
-      <p><strong>Usuario:</strong> {{ usuario?.username }}</p>
-      <p><strong>Rol en el sistema:</strong> {{ usuario?.role }}</p>
-      <button class="btn-negro" (click)="salir()">Cerrar Sesión</button>
+      <div class="perfil-datos-lista">
+        <div class="perfil-dato-item">
+          <span class="dato-label">Nombre de usuario</span>
+          <span class="dato-valor">@{{ usuario?.username }}</span>
+        </div>
+        <div class="perfil-dato-item">
+          <span class="dato-label">Rol en el sistema</span>
+          <span class="badge-rol">{{ usuario?.role || 'cliente' }}</span>
+        </div>
+      </div>
+
+      <div class="perfil-cambio-clave-box">
+        <div class="cambio-clave-header">
+          <ion-icon name="lock-closed"></ion-icon>
+          <h3>Cambiar Contraseña</h3>
+        </div>
+        <p class="cambio-clave-desc">Ingresa tu nueva clave para actualizarla en la base de datos.</p>
+
+        <div class="campo-perfil">
+          <label for="nueva-clave">Nueva Contraseña</label>
+          <div class="input-password-wrap">
+            <input 
+              id="nueva-clave"
+              [type]="verNuevaClave ? 'text' : 'password'" 
+              class="input-perfil" 
+              placeholder="Mínimo 4 caracteres"
+              [(ngModel)]="nuevaClave"
+              (input)="limpiarErrorPerfil()" 
+            />
+            <button type="button" class="btn-eye" (click)="toggleVerNuevaClave()" aria-label="Mostrar/ocultar contraseña">
+              <ion-icon [name]="verNuevaClave ? 'eye-off' : 'eye'"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="campo-perfil">
+          <label for="confirmar-clave">Confirmar Nueva Contraseña</label>
+          <input 
+            id="confirmar-clave"
+            type="password" 
+            class="input-perfil" 
+            placeholder="Repite la contraseña"
+            [(ngModel)]="confirmarClave"
+            (input)="limpiarErrorPerfil()" 
+          />
+        </div>
+
+        <div class="mensaje-error-perfil" *ngIf="errorClavePerfil">
+          <ion-icon name="alert-circle"></ion-icon>
+          <span>{{ errorClavePerfil }}</span>
+        </div>
+
+        <div class="mensaje-exito-perfil" *ngIf="exitoClavePerfil">
+          <ion-icon name="checkmark-circle"></ion-icon>
+          <span>{{ exitoClavePerfil }}</span>
+        </div>
+
+        <button 
+          type="button" 
+          class="btn-cambiar-clave" 
+          (click)="actualizarContrasena()" 
+          [disabled]="cambiandoClave">
+          <ion-spinner *ngIf="cambiandoClave" name="crescent" style="width: 18px; height: 18px;"></ion-spinner>
+          <ion-icon *ngIf="!cambiandoClave" name="lock-closed"></ion-icon>
+          <span>{{ cambiandoClave ? 'Actualizando...' : 'Actualizar Contraseña' }}</span>
+        </button>
+      </div>  
     </div>
 
   </main>
@@ -228,9 +292,14 @@
               </div>
             </div>
 
-            <button type="button" class="btn-reserve-action" (click)="confirmar()">
-              <ion-icon name="checkmark"></ion-icon>
-              <span>Confirmar Reserva</span>
+            <button 
+              type="button" 
+              class="btn-reserve-action" 
+              (click)="confirmar()" 
+              [disabled]="guardandoReserva">
+              <ion-spinner *ngIf="guardandoReserva" name="crescent" style="width: 20px; height: 20px;"></ion-spinner>
+              <ion-icon *ngIf="!guardandoReserva" name="checkmark"></ion-icon>
+              <span>{{ guardandoReserva ? 'Guardando Reserva...' : 'Confirmar Reserva' }}</span>
             </button>
           </div>
         </div>
