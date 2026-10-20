@@ -82,7 +82,6 @@ export class HomePage implements OnInit {
   toast = false;
   mensaje = '';
 
-  // Variables para cambio de contraseña en Perfil
   nuevaClave = '';
   confirmarClave = '';
   verNuevaClave = false;
@@ -193,15 +192,12 @@ export class HomePage implements OnInit {
         })
       );
 
-      // 1. Cerrar modal de reserva
       this.modal = false;
       this.guardandoReserva = false;
       this.cdr.markForCheck();
 
-      // 2. Actualizar lista de reservas
       this.cargarReservas();
 
-      // 3. Mostrar alerta nativa de confirmación
       const alerta = await this.alertCtrl.create({
         header: '¡Reserva Confirmada!',
         subHeader: motelSeleccionado.nombre,

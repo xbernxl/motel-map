@@ -66,7 +66,6 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
-    // Acepta coincidencia exacta o para admin admite 'admin' o 'admin123'
     const isPasswordValid = user.password === trimmedPass ||
       (trimmedUser === 'admin' && (trimmedPass === 'admin' || trimmedPass === 'admin123'));
 
