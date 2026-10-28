@@ -162,7 +162,7 @@
         </div>
       </div>
 
-      <div class="perfil-cambio-clave-box">
+      <div class="perfil-cambio-clave-box" [formGroup]="cambioClaveForm">
         <div class="cambio-clave-header">
           <ion-icon name="lock-closed"></ion-icon>
           <h3>Cambiar Contraseña</h3>
@@ -177,7 +177,7 @@
               [type]="verNuevaClave ? 'text' : 'password'" 
               class="input-perfil" 
               placeholder="Mínimo 4 caracteres"
-              [(ngModel)]="nuevaClave"
+              formControlName="nuevaClave"
               (input)="limpiarErrorPerfil()" 
             />
             <button type="button" class="btn-eye" (click)="toggleVerNuevaClave()" aria-label="Mostrar/ocultar contraseña">
@@ -193,7 +193,7 @@
             type="password" 
             class="input-perfil" 
             placeholder="Repite la contraseña"
-            [(ngModel)]="confirmarClave"
+            formControlName="confirmarClave"
             (input)="limpiarErrorPerfil()" 
           />
         </div>
@@ -259,7 +259,7 @@
               <p class="desc-text">{{ motel.descripcion }}</p>
             </div>
 
-            <div class="reserva-inline-box">
+            <div class="reserva-inline-box" [formGroup]="reservaForm">
               <div class="campo-item">
                 <label class="campo-label" for="reserva-fecha">
                   <ion-icon name="calendar"></ion-icon>
@@ -269,7 +269,7 @@
                   id="reserva-fecha"
                   type="date" 
                   class="campo-input" 
-                  [(ngModel)]="fecha" 
+                  formControlName="fecha" 
                 />
               </div>
 
@@ -284,11 +284,11 @@
                     type="text" 
                     class="campo-input input-hora-texto" 
                     placeholder="Ej: 08:30" 
-                    [(ngModel)]="horaValor" 
+                    formControlName="hora" 
                   />
                   <select 
                     class="campo-input select-am-pm" 
-                    [(ngModel)]="periodo">
+                    formControlName="periodo">
                     <option value="PM">PM</option>
                     <option value="AM">AM</option>
                   </select>

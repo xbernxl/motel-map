@@ -38,21 +38,19 @@
         <span>{{ mensajeExito }}</span>
       </div>
 
-      <form *ngIf="modo === 'login'" (ngSubmit)="ingresar()" class="login-form">
+      <form *ngIf="modo === 'login'" [formGroup]="loginForm" (ngSubmit)="ingresar()" class="login-form">
         <div class="form-group">
           <label for="usuario" class="form-label">Usuario</label>
           <div class="input-control" [class.input-error]="!!errorUsuario">
             <ion-icon name="person" class="input-icon"></ion-icon>
             <input
               id="usuario"
-              name="usuario"
               type="text"
               class="form-input"
-              [(ngModel)]="usuario"
+              formControlName="usuario"
               (input)="limpiar('user')"
               placeholder="Ingresa tu usuario"
               autocomplete="username"
-              required
             />
           </div>
           <div class="field-error" *ngIf="errorUsuario">
@@ -67,14 +65,12 @@
             <ion-icon name="lock-closed" class="input-icon"></ion-icon>
             <input
               id="clave"
-              name="clave"
               [type]="verClave ? 'text' : 'password'"
               class="form-input"
-              [(ngModel)]="clave"
+              formControlName="clave"
               (input)="limpiar('pass')"
               placeholder="Ingresa tu contraseña"
               autocomplete="current-password"
-              required
             />
             <button
               type="button"
@@ -95,8 +91,7 @@
           <label class="checkbox-label">
             <input
               type="checkbox"
-              name="recordarme"
-              [(ngModel)]="recordarme"
+              formControlName="recordarme"
             />
             <span>Recordar mi sesión</span>
           </label>
@@ -121,21 +116,19 @@
         </div>
       </form>
 
-      <form *ngIf="modo === 'registro'" (ngSubmit)="registrarse()" class="login-form">
+      <form *ngIf="modo === 'registro'" [formGroup]="registroForm" (ngSubmit)="registrarse()" class="login-form">
         <div class="form-group">
           <label for="reg-nombre" class="form-label">Nombre Completo</label>
           <div class="input-control" [class.input-error]="!!errorRegNombre">
             <ion-icon name="person" class="input-icon"></ion-icon>
             <input
               id="reg-nombre"
-              name="regNombre"
               type="text"
               class="form-input"
-              [(ngModel)]="regNombre"
+              formControlName="nombre"
               (input)="limpiar('regNombre')"
               placeholder="Ej: Carlos Gómez"
               autocomplete="name"
-              required
             />
           </div>
           <div class="field-error" *ngIf="errorRegNombre">
@@ -150,14 +143,12 @@
             <ion-icon name="person" class="input-icon"></ion-icon>
             <input
               id="reg-usuario"
-              name="regUsuario"
               type="text"
               class="form-input"
-              [(ngModel)]="regUsuario"
+              formControlName="usuario"
               (input)="limpiar('regUser')"
               placeholder="Ej: carlosg (mínimo 3 letras)"
               autocomplete="username"
-              required
             />
           </div>
           <div class="field-error" *ngIf="errorRegUsuario">
@@ -172,14 +163,12 @@
             <ion-icon name="lock-closed" class="input-icon"></ion-icon>
             <input
               id="reg-clave"
-              name="regClave"
               [type]="regVerClave ? 'text' : 'password'"
               class="form-input"
-              [(ngModel)]="regClave"
+              formControlName="clave"
               (input)="limpiar('regPass')"
               placeholder="Mínimo 6 caracteres"
               autocomplete="new-password"
-              required
             />
             <button
               type="button"
@@ -202,14 +191,12 @@
             <ion-icon name="lock-closed" class="input-icon"></ion-icon>
             <input
               id="reg-confirmar"
-              name="regConfirmarClave"
               [type]="regVerClave ? 'text' : 'password'"
               class="form-input"
-              [(ngModel)]="regConfirmarClave"
+              formControlName="confirmarClave"
               (input)="limpiar('regConfirm')"
               placeholder="Repite tu contraseña"
               autocomplete="new-password"
-              required
             />
           </div>
           <div class="field-error" *ngIf="errorRegConfirmar">

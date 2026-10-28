@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonContent, IonSpinner, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -17,28 +17,30 @@ import {
 } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
 
+function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
+  const clave = control.get('clave')?.value;
+  const confirmar = control.get('confirmarClave')?.value;
+  if (clave && confirmar && clave !== confirmar) {
+    return { passwordsMismatch: true };
+  }
+  return null;
+}
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonSpinner, IonIcon]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, IonContent, IonSpinner, IonIcon]
 })
 export class LoginPage implements OnInit {
   modo: 'login' | 'registro' = 'login';
 
-  usuario = '';
-  clave = '';
-  recordarme = false;
   verClave = false;
+  regVerClave = false;
+
   errorUsuario = '';
   errorClave = '';
-
-  regNombre = '';
-  regUsuario = '';
-  regClave = '';
-  regConfirmarClave = '';
-  regVerClave = false;
   errorRegNombre = '';
   errorRegUsuario = '';
   errorRegClave = '';
@@ -52,6 +54,20 @@ export class LoginPage implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private fb = inject(FormBuilder);
+
+  loginForm: FormGroup = this.fb.group({
+    usuario: ['', [Validators.required]],
+    clave: ['', [Validators.required]],
+    recordarme: [false]
+  });
+
+  registroForm: FormGroup = this.fb.group({
+    nombre: ['', [Validators.required]],
+    usuario: ['', [Validators.required, Validators.minLength(3)]],
+    clave: ['', [Validators.required, Validators.minLength(6)]],
+    confirmarClave: ['', [Validators.required]]
+  }, { validators: passwordsMatchValidator });
 
   constructor() {
     addIcons({
@@ -79,8 +95,10 @@ export class LoginPage implements OnInit {
 
     const guardado = localStorage.getItem(this.STORAGE_KEY);
     if (guardado) {
-      this.usuario = guardado;
-      this.recordarme = true;
+      this.loginForm.patchValue({
+        usuario: guardado,
+        recordarme: true
+      });
     }
   }
 
@@ -132,8 +150,11 @@ export class LoginPage implements OnInit {
     this.limpiarErrores();
     this.mensajeExito = '';
 
-    const u = this.usuario.trim();
-    const p = this.clave.trim();
+    const userCtrl = this.loginForm.get('usuario');
+    const passCtrl = this.loginForm.get('clave');
+
+    const u = (userCtrl?.value || '').trim();
+    const p = (passCtrl?.value || '').trim();
 
     if (!u || !p) {
       this.huboError = true;
@@ -151,7 +172,8 @@ export class LoginPage implements OnInit {
       this.cargando = false;
 
       if (res.success) {
-        if (this.recordarme) {
+        const recordarme = this.loginForm.get('recordarme')?.value;
+        if (recordarme) {
           localStorage.setItem(this.STORAGE_KEY, u);
         } else {
           localStorage.removeItem(this.STORAGE_KEY);
@@ -182,10 +204,15 @@ export class LoginPage implements OnInit {
     this.limpiarErrores();
     this.mensajeExito = '';
 
-    const nombre = this.regNombre.trim();
-    const usuario = this.regUsuario.trim();
-    const clave = this.regClave.trim();
-    const confirmar = this.regConfirmarClave.trim();
+    const nombreCtrl = this.registroForm.get('nombre');
+    const userCtrl = this.registroForm.get('usuario');
+    const passCtrl = this.registroForm.get('clave');
+    const confCtrl = this.registroForm.get('confirmarClave');
+
+    const nombre = (nombreCtrl?.value || '').trim();
+    const usuario = (userCtrl?.value || '').trim();
+    const clave = (passCtrl?.value || '').trim();
+    const confirmar = (confCtrl?.value || '').trim();
 
     let fallas = false;
 
@@ -219,6 +246,7 @@ export class LoginPage implements OnInit {
 
     if (fallas) {
       this.huboError = true;
+      this.registroForm.markAllAsTouched();
       this.cdr.markForCheck();
       return;
     }
@@ -232,12 +260,8 @@ export class LoginPage implements OnInit {
 
       if (res.success) {
         this.mensajeExito = res.message;
-        this.usuario = usuario;
-        this.clave = '';
-        this.regNombre = '';
-        this.regUsuario = '';
-        this.regClave = '';
-        this.regConfirmarClave = '';
+        this.loginForm.patchValue({ usuario, clave: '' });
+        this.registroForm.reset();
         this.cambiarModo('login');
       } else {
         this.huboError = true;

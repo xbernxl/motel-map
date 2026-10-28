@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonIcon, IonModal, IonToast, IonPopover, IonSpinner, AlertController} from '@ionic/angular';
@@ -33,6 +33,7 @@ L.Marker.prototype.options.icon = defaultMarkerIcon;
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -58,16 +59,10 @@ export class HomePage implements OnInit {
   private mapaOsm: L.Map | null = null;
   guardandoReserva = false;
 
-  fecha = '';
-  horaValor = '08:00';
-  periodo = 'PM';
-
   modal = false;
   toast = false;
   mensaje = '';
 
-  nuevaClave = '';
-  confirmarClave = '';
   verNuevaClave = false;
   cambiandoClave = false;
   errorClavePerfil = '';
@@ -78,6 +73,27 @@ export class HomePage implements OnInit {
   private http = inject(HttpClient);
   private alertCtrl = inject(AlertController);
   private cdr = inject(ChangeDetectorRef);
+  private fb = inject(FormBuilder);
+
+  reservaForm: FormGroup = this.fb.group({
+    fecha: ['', [Validators.required]],
+    hora: ['08:00', [Validators.required]],
+    periodo: ['PM', [Validators.required]]
+  });
+
+  cambioClaveForm: FormGroup = this.fb.group({
+    nuevaClave: ['', [Validators.required, Validators.minLength(4)]],
+    confirmarClave: ['', [Validators.required]]
+  }, {
+    validators: (control: AbstractControl): ValidationErrors | null => {
+      const p1 = control.get('nuevaClave')?.value;
+      const p2 = control.get('confirmarClave')?.value;
+      if (p1 && p2 && p1 !== p2) {
+        return { passwordsMismatch: true };
+      }
+      return null;
+    }
+  });
 
   constructor() {
     addIcons({
@@ -169,9 +185,11 @@ export class HomePage implements OnInit {
 
   ver(m: Motel) {
     this.motel = m;
-    this.fecha = new Date().toISOString().split('T')[0];
-    this.horaValor = '08:00';
-    this.periodo = 'PM';
+    this.reservaForm.patchValue({
+      fecha: new Date().toISOString().split('T')[0],
+      hora: '08:00',
+      periodo: 'PM'
+    });
     this.modal = true;
     this.cdr.markForCheck();
   }
@@ -184,10 +202,17 @@ export class HomePage implements OnInit {
   async confirmar() {
     if (!this.motel || this.guardandoReserva) return;
 
+    if (this.reservaForm.invalid) {
+      this.reservaForm.markAllAsTouched();
+      return;
+    }
+
+    const { fecha, hora, periodo } = this.reservaForm.getRawValue();
     const motelSeleccionado = this.motel;
-    const horaFinal = this.horaValor.trim() ? `${this.horaValor.trim()} ${this.periodo}` : `08:00 ${this.periodo}`;
+    const horaTexto = (hora || '08:00').trim();
+    const horaFinal = `${horaTexto} ${periodo || 'PM'}`;
     const usuarioId = this.usuario?.id || 1;
-    const fechaReserva = this.fecha;
+    const fechaReserva = fecha;
 
     this.guardandoReserva = true;
     this.cdr.markForCheck();
@@ -255,8 +280,11 @@ export class HomePage implements OnInit {
     this.errorClavePerfil = '';
     this.exitoClavePerfil = '';
 
-    const pass = this.nuevaClave.trim();
-    const conf = this.confirmarClave.trim();
+    const passCtrl = this.cambioClaveForm.get('nuevaClave');
+    const confCtrl = this.cambioClaveForm.get('confirmarClave');
+
+    const pass = (passCtrl?.value || '').trim();
+    const conf = (confCtrl?.value || '').trim();
 
     if (!pass) {
       this.errorClavePerfil = 'Por favor ingresa la nueva contraseña.';
@@ -289,8 +317,7 @@ export class HomePage implements OnInit {
       this.cambiandoClave = false;
 
       if (res.success) {
-        this.nuevaClave = '';
-        this.confirmarClave = '';
+        this.cambioClaveForm.reset();
         this.exitoClavePerfil = res.message;
         this.cdr.markForCheck();
 
