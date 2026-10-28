@@ -1,94 +1,61 @@
-const mysql = require('mysql2/promise');
+const fs = require('fs');
 const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
-require('dotenv').config();
 
-const { createClient } = require('@supabase/supabase-js');
+const DATA_FILE = path.resolve(__dirname, 'data.json');
 
-const isSupabase = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_KEY);
+const INITIAL_DATA = {
+  usuarios: [
+    { id: 1, username: 'admin', password: 'admin', nombre: 'Administrador', rol: 'admin' }
+  ],
+  moteles: [
+    { id: 1, nombre: 'Motel Las Palmas', direccion: 'Av. Principal #123, Sector Norte', descripcion: 'Ambiente privado con jacuzzi, luces tenues y servicio a la habitación 24 horas.', precio: '$45.000 / noche', imagen: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80', estrellas: '4.8', lat: 4.6750, lon: -74.0550 },
+    { id: 2, nombre: 'Motel El Paraíso', direccion: 'Calle 45 #78-20, Zona Rosa', descripcion: 'Suites temáticas de lujo con sauna, hidromasaje y máxima discreción.', precio: '$55.000 / noche', imagen: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80', estrellas: '4.9', lat: 4.6620, lon: -74.0580 },
+    { id: 3, nombre: 'Motel Suite Real', direccion: 'Km 5 Vía al Mar, Sector Campestre', descripcion: 'Espacios modernos y confortables con estacionamiento privado cubierto.', precio: '$40.000 / noche', imagen: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80', estrellas: '4.7', lat: 4.6480, lon: -74.0620 }
+  ],
+  reservas: []
+};
 
-let supabase = null;
-let pool = null;
-
-if (isSupabase) {
-  console.log('[DB] Proveedor seleccionado: SUPABASE (Nube)');
-  supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
-} else {
-  console.log('[DB] Proveedor seleccionado: MARIADB (Local)');
-  const dbConfig = {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'your_db_user',
-    password: process.env.DB_PASSWORD || 'your_db_password',
-    database: process.env.DB_DATABASE || 'motel_map',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-  };
-  pool = mysql.createPool(dbConfig);
-}
-
-async function testConnection() {
+function loadData() {
   try {
-    if (isSupabase) {
-      const { data, error } = await supabase.from('usuarios').select('id').limit(1);
-      if (error) {
-        console.error('[DB] Error conectando a Supabase:', error.message);
-      } else {
-        console.log(`[DB] Conectado exitosamente a Supabase (${process.env.SUPABASE_URL})`);
-      }
-    } else {
-      const connection = await pool.getConnection();
-      console.log(`[DB] Conectado exitosamente a MariaDB (${process.env.DB_DATABASE || 'motel_map'}@${process.env.DB_HOST || '127.0.0.1'})`);
-      connection.release();
+    if (!fs.existsSync(DATA_FILE)) {
+      fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_DATA, null, 2), 'utf-8');
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
+    const content = fs.readFileSync(DATA_FILE, 'utf-8');
+    return JSON.parse(content);
   } catch (err) {
-    console.error(`[DB] Error conectando a la base de datos (${isSupabase ? 'Supabase' : 'MariaDB'}):`, err.message);
+    return JSON.parse(JSON.stringify(INITIAL_DATA));
   }
 }
 
-testConnection();
+function saveData(data) {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('[DB] Error guardando data:', err.message);
+  }
+}
+
+let store = loadData();
+
+if (!store.usuarios.some(u => u.username === 'admin')) {
+  store.usuarios.push({ id: 1, username: 'admin', password: 'admin', nombre: 'Administrador', rol: 'admin' });
+  saveData(store);
+}
 
 const db = {
-  isSupabase,
-  supabase,
-  pool,
-
-  async query(sql, params = []) {
-    if (pool) {
-      return pool.query(sql, params);
-    }
-    throw new Error('db.query solo está disponible cuando se usa MariaDB.');
+  async query() {
+    return [];
   },
 
   async healthCheck() {
-    if (isSupabase) {
-      const { error } = await supabase.from('usuarios').select('id').limit(1);
-      if (error) throw new Error(error.message);
-      return { provider: 'supabase', target: process.env.SUPABASE_URL };
-    } else {
-      const [rows] = await pool.query('SELECT 1 as healthy');
-      return { provider: 'mariadb', target: process.env.DB_HOST || '127.0.0.1' };
-    }
+    return { provider: 'local', target: 'storage' };
   },
 
   async findUserByUsername(username) {
     const trimmed = (username || '').trim().toLowerCase();
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('usuarios')
-        .select('id, username, password, nombre, rol')
-        .ilike('username', trimmed)
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      return data;
-    } else {
-      const [rows] = await pool.query(
-        'SELECT id, username, password, nombre, rol FROM usuarios WHERE LOWER(username) = ? LIMIT 1',
-        [trimmed]
-      );
-      return rows[0] || null;
-    }
+    const user = store.usuarios.find(u => u.username.toLowerCase() === trimmed);
+    return user || null;
   },
 
   async createUser({ username, password, name, role = 'cliente' }) {
@@ -96,166 +63,65 @@ const db = {
     const trimmedPass = (password || '').trim();
     const trimmedName = (name || '').trim();
 
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('usuarios')
-        .insert([{ username: trimmedUser, password: trimmedPass, nombre: trimmedName, rol: role }])
-        .select('id')
-        .single();
-      if (error) throw new Error(error.message);
-      return { insertId: data.id };
-    } else {
-      const [result] = await pool.query(
-        'INSERT INTO usuarios (username, password, nombre, rol) VALUES (?, ?, ?, ?)',
-        [trimmedUser, trimmedPass, trimmedName, role]
-      );
-      return { insertId: result.insertId };
-    }
+    const newId = store.usuarios.length ? Math.max(...store.usuarios.map(u => u.id)) + 1 : 1;
+    const nuevoUsuario = {
+      id: newId,
+      username: trimmedUser,
+      password: trimmedPass,
+      nombre: trimmedName,
+      rol: role
+    };
+
+    store.usuarios.push(nuevoUsuario);
+    saveData(store);
+    return { insertId: newId };
   },
 
   async updateUserPassword(userId, newPassword) {
     const trimmedPass = (newPassword || '').trim();
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('usuarios')
-        .update({ password: trimmedPass })
-        .eq('id', Number(userId))
-        .select('id, username, nombre, rol')
-        .single();
-      if (error) throw new Error(error.message);
-      return data;
-    } else {
-      const [result] = await pool.query(
-        'UPDATE usuarios SET password = ? WHERE id = ?',
-        [trimmedPass, Number(userId)]
-      );
-      return { affectedRows: result.affectedRows };
+    const user = store.usuarios.find(u => u.id === Number(userId));
+    if (user) {
+      user.password = trimmedPass;
+      saveData(store);
+      return { affectedRows: 1 };
     }
+    return { affectedRows: 0 };
   },
 
   async getMoteles() {
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('moteles')
-        .select('*')
-        .order('id', { ascending: true });
-      if (error) throw new Error(error.message);
-      return data || [];
-    } else {
-      const [moteles] = await pool.query('SELECT * FROM moteles ORDER BY id ASC');
-      return moteles;
-    }
+    return store.moteles;
   },
 
   async createReserva({ motel_id, usuario_id, fecha, hora }) {
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('reservas')
-        .insert([{
-          motel_id: Number(motel_id),
-          usuario_id: Number(usuario_id),
-          fecha,
-          hora
-        }])
-        .select('id')
-        .single();
-      if (error) throw new Error(error.message);
-      return { insertId: data.id };
-    } else {
-      const [result] = await pool.query(
-        'INSERT INTO reservas (motel_id, usuario_id, fecha, hora) VALUES (?, ?, ?, ?)',
-        [motel_id, usuario_id, fecha, hora]
-      );
-      return { insertId: result.insertId };
-    }
+    const newId = store.reservas.length ? Math.max(...store.reservas.map(r => r.id)) + 1 : 1;
+    const motel = store.moteles.find(m => m.id === Number(motel_id));
+
+    const nuevaReserva = {
+      id: newId,
+      motel_id: Number(motel_id),
+      usuario_id: Number(usuario_id),
+      fecha,
+      hora,
+      creado_en: new Date().toISOString(),
+      motel_nombre: motel ? motel.nombre : '',
+      direccion: motel ? motel.direccion : '',
+      precio: motel ? motel.precio : '',
+      imagen: motel ? motel.imagen : ''
+    };
+
+    store.reservas.push(nuevaReserva);
+    saveData(store);
+    return { insertId: newId };
   },
 
   async getReservasByUser(usuarioId) {
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('reservas')
-        .select(`
-          id,
-          fecha,
-          hora,
-          creado_en,
-          moteles (
-            nombre,
-            direccion,
-            precio,
-            imagen
-          )
-        `)
-        .eq('usuario_id', Number(usuarioId))
-        .order('id', { ascending: false });
-
-      if (error) throw new Error(error.message);
-      return (data || []).map(r => ({
-        id: r.id,
-        fecha: r.fecha,
-        hora: r.hora,
-        creado_en: r.creado_en,
-        motel_nombre: r.moteles?.nombre || '',
-        direccion: r.moteles?.direccion || '',
-        precio: r.moteles?.precio || '',
-        imagen: r.moteles?.imagen || ''
-      }));
-    } else {
-      const [reservas] = await pool.query(
-        `SELECT r.id, DATE_FORMAT(r.fecha, '%Y-%m-%d') AS fecha, r.hora, r.creado_en, m.nombre AS motel_nombre, m.direccion, m.precio, m.imagen
-         FROM reservas r
-         JOIN moteles m ON r.motel_id = m.id
-         WHERE r.usuario_id = ?
-         ORDER BY r.id DESC`,
-        [usuarioId]
-      );
-      return reservas;
-    }
+    return store.reservas
+      .filter(r => r.usuario_id === Number(usuarioId))
+      .sort((a, b) => b.id - a.id);
   },
 
   async getAllReservas() {
-    if (isSupabase) {
-      const { data, error } = await supabase
-        .from('reservas')
-        .select(`
-          id,
-          fecha,
-          hora,
-          creado_en,
-          moteles (
-            nombre,
-            direccion,
-            precio
-          ),
-          usuarios (
-            nombre,
-            username
-          )
-        `)
-        .order('id', { ascending: false });
-
-      if (error) throw new Error(error.message);
-      return (data || []).map(r => ({
-        id: r.id,
-        fecha: r.fecha,
-        hora: r.hora,
-        creado_en: r.creado_en,
-        motel_nombre: r.moteles?.nombre || '',
-        direccion: r.moteles?.direccion || '',
-        precio: r.moteles?.precio || '',
-        usuario_nombre: r.usuarios?.nombre || '',
-        username: r.usuarios?.username || ''
-      }));
-    } else {
-      const [reservas] = await pool.query(
-        `SELECT r.id, DATE_FORMAT(r.fecha, '%Y-%m-%d') AS fecha, r.hora, r.creado_en, m.nombre AS motel_nombre, m.direccion, m.precio, u.nombre AS usuario_nombre, u.username
-         FROM reservas r
-         JOIN moteles m ON r.motel_id = m.id
-         JOIN usuarios u ON r.usuario_id = u.id
-         ORDER BY r.id DESC`
-      );
-      return reservas;
-    }
+    return [...store.reservas].sort((a, b) => b.id - a.id);
   }
 };
 

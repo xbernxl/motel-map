@@ -94,11 +94,15 @@
       </div>
     </div>
 
-    <div *ngIf="seccionActual === 'cerca'" class="tarjeta-seccion">
-      <ion-icon name="navigate" class="icono-destacado"></ion-icon>
-      <h2>Geolocalización: Cerca de Mí</h2>
-      <p>Buscando moteles en un radio cercano a tu ubicación actual...</p>
-      <button class="btn-negro" (click)="cambiarSeccion('moteles')">Ver catálogo completo</button>
+    <div *ngIf="seccionActual === 'cerca'" class="seccion-mapa-cerca">
+      <div class="header-section">
+        <h1 class="page-title">Cerca de Mí</h1>
+        <p class="page-subtitle">Explora moteles cercanos en tiempo real</p>
+      </div>
+
+      <div class="mapa-wrapper">
+        <div id="mapa-osm" class="mapa-canvas"></div>
+      </div>
     </div>
 
     <div *ngIf="seccionActual === 'reservas'">

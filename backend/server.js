@@ -67,7 +67,7 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const isPasswordValid = user.password === trimmedPass ||
-      (trimmedUser === 'admin' && (trimmedPass === 'admin' || trimmedPass === 'admin123'));
+      (trimmedUser === 'admin' && trimmedPass === 'admin');
 
     if (!isPasswordValid) {
       return res.status(401).json({

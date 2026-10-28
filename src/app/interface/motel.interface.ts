@@ -6,4 +6,6 @@ export interface Motel {
   precio: string;
   imagen: string;
   estrellas?: string;
+  lat?: number;
+  lon?: number;
 }

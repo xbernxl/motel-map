@@ -3,44 +3,27 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonButtons,
-  IonIcon,
-  IonModal,
-  IonToast,
-  IonPopover,
-  IonSpinner,
-  AlertController,
-  ToastController
-} from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonIcon, IonModal, IonToast, IonPopover, IonSpinner, AlertController} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import {
-  menu,
-  close,
-  home,
-  navigate,
-  calendar,
-  person,
-  logOut,
-  checkmark,
-  location,
-  star,
-  time,
-  checkmarkCircle,
-  lockClosed,
-  eye,
-  eyeOff,
-  alertCircle
-} from 'ionicons/icons';
+import { menu, close, home, navigate, calendar, person, logOut, checkmark, location, star, time, checkmarkCircle, lockClosed, eye, eyeOff, alertCircle } from 'ionicons/icons';
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
 import { Motel } from '../../interface/motel.interface';
+import { Reserva } from '../../interface/reserva.interface';
 import { MotelService } from '../../services/motel.service';
 import { AuthService, UserSession } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
+import * as L from 'leaflet';
+
+const defaultMarkerIcon = L.icon({
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41]
+});
+L.Marker.prototype.options.icon = defaultMarkerIcon;
 
 @Component({
   selector: 'app-home',
@@ -70,8 +53,9 @@ export class HomePage implements OnInit {
   usuario: UserSession | null = null;
   moteles: Motel[] = [];
   motel: Motel | null = null;
-  listaReservas: any[] = [];
+  listaReservas: Reserva[] = [];
   cargandoReservas = false;
+  private mapaOsm: L.Map | null = null;
   guardandoReserva = false;
 
   fecha = '';
@@ -93,7 +77,6 @@ export class HomePage implements OnInit {
   private authService = inject(AuthService);
   private http = inject(HttpClient);
   private alertCtrl = inject(AlertController);
-  private toastCtrl = inject(ToastController);
   private cdr = inject(ChangeDetectorRef);
 
   constructor() {
@@ -128,7 +111,7 @@ export class HomePage implements OnInit {
     try {
       const usuarioId = this.usuario?.id || 1;
       const res = await firstValueFrom(
-        this.http.get<{ success: boolean; data: any[] }>(`${environment.apiUrl}/reservas/${usuarioId}`)
+        this.http.get<{ success: boolean; data: Reserva[] }>(`${environment.apiUrl}/reservas/${usuarioId}`)
       );
       if (res && res.data) {
         this.listaReservas = res.data;
@@ -153,8 +136,35 @@ export class HomePage implements OnInit {
     this.cerrarMenu();
     if (seccion === 'reservas') {
       this.cargarReservas();
+    } else if (seccion === 'cerca') {
+      setTimeout(() => this.iniciarMapaCerca(), 150);
     }
     this.cdr.markForCheck();
+  }
+
+  iniciarMapaCerca() {
+    this.mapaOsm?.remove();
+    const container = document.getElementById('mapa-osm');
+    if (!container) return;
+
+    this.mapaOsm = L.map('mapa-osm').setView([4.662, -74.058], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(this.mapaOsm);
+
+    this.moteles.forEach(m => {
+      if (m.lat && m.lon) {
+        L.marker([m.lat, m.lon])
+          .addTo(this.mapaOsm!)
+          .bindPopup(`<b>${m.nombre}</b><br>${m.precio}`)
+          .on('click', () => this.ver(m));
+      }
+    });
+
+    navigator.geolocation?.getCurrentPosition(pos => {
+      this.mapaOsm?.setView([pos.coords.latitude, pos.coords.longitude], 14);
+    });
+
+    setTimeout(() => this.mapaOsm?.invalidateSize(), 200);
   }
 
   ver(m: Motel) {

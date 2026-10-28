@@ -17,39 +17,12 @@ services:
       - "3000:3000"
     restart: unless-stopped
     environment:
-      - DB_HOST=database
-      - DB_PORT=3306
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_DATABASE=${DB_DATABASE}
       - PORT=3000
-      - SUPABASE_URL=${SUPABASE_URL}
-      - SUPABASE_KEY=${SUPABASE_KEY}
-    depends_on:
-      - database
-    networks:
-      - motel-net
-
-  database:
-    image: mariadb:latest
-    container_name: motel-db
-    environment:
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MARIADB_DATABASE: ${DB_DATABASE}
-      MARIADB_USER: ${DB_USER}
-      MARIADB_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "127.0.0.1:3307:3306"
     volumes:
-      - mariadb_data:/var/lib/mysql
-      - ./init-db:/docker-entrypoint-initdb.d:ro
-    restart: unless-stopped
+      - ./backend/data.json:/app/data.json
     networks:
       - motel-net
 
 networks:
   motel-net:
     driver: bridge
-
-volumes:
-  mariadb_data:
