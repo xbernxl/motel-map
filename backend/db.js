@@ -22,11 +22,14 @@ function loadData() {
   try {
     if (!fs.existsSync(DATA_FILE)) {
       let initial = INITIAL_DATA;
-      if (fs.existsSync(SEED_FILE)) {
-        try {
-          const seedContent = fs.readFileSync(SEED_FILE, 'utf-8');
-          initial = JSON.parse(seedContent);
-        } catch (_) {}
+      try {
+        initial = require('./data.json');
+      } catch (_) {
+        if (fs.existsSync(SEED_FILE)) {
+          try {
+            initial = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
+          } catch (_) {}
+        }
       }
       try {
         fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), 'utf-8');
