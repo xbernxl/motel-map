@@ -3,14 +3,72 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonIcon, IonModal, IonToast, IonPopover, IonSpinner, AlertController} from '@ionic/angular';
+import { 
+  IonHeader, 
+  IonToolbar, 
+  IonTitle, 
+  IonContent, 
+  IonButtons, 
+  IonIcon, 
+  IonModal, 
+  IonPopover, 
+  IonSpinner, 
+  AlertController 
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { menu, close, home, navigate, calendar, person, logOut, checkmark, location, star, time, checkmarkCircle, lockClosed, eye, eyeOff, alertCircle } from 'ionicons/icons';
+import { 
+  menu, 
+  close, 
+  home, 
+  navigate, 
+  calendar, 
+  person, 
+  logOut, 
+  checkmark, 
+  location, 
+  star, 
+  time, 
+  checkmarkCircle, 
+  lockClosed, 
+  eye, 
+  eyeOff, 
+  alertCircle,
+  business,
+  add,
+  trash,
+  cloudUpload,
+  image,
+  checkmarkCircleOutline,
+  closeCircleOutline,
+  create,
+  removeCircleOutline,
+  mapOutline,
+  starOutline,
+  warning,
+  informationCircle,
+  closeCircle,
+  funnel,
+  swapVerticalOutline,
+  arrowUp,
+  arrowDown
+} from 'ionicons/icons';
+
+export interface CustomAlertConfig {
+  tipo: 'success' | 'error' | 'warning' | 'info';
+  titulo: string;
+  subtitulo?: string;
+  mensaje: string;
+  textoBoton?: string;
+  mostrarCancelar?: boolean;
+  textoCancelar?: string;
+  resolve?: (value: boolean) => void;
+}
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
 import { Motel } from '../../interface/motel.interface';
 import { Reserva } from '../../interface/reserva.interface';
 import { MotelService } from '../../services/motel.service';
 import { AuthService, UserSession } from '../../services/auth.service';
+import { LoadingService } from '../../services/loading.service';
 import { environment } from '../../../environments/environment';
 import * as L from 'leaflet';
 
@@ -41,7 +99,6 @@ L.Marker.prototype.options.icon = defaultMarkerIcon;
     IonButtons,
     IonIcon,
     IonModal,
-    IonToast,
     IonPopover,
     IonSpinner,
     MotelCardComponent
@@ -53,6 +110,19 @@ export class HomePage implements OnInit {
 
   usuario: UserSession | null = null;
   moteles: Motel[] = [];
+  todosLosMoteles: Motel[] = [];
+  cargandoMoteles = false;
+  filtroEstado: 'todos' | 'activos' | 'inactivos' = 'todos';
+  columnaOrden: 'nombre' | 'precio' | 'estrellas' | 'activo' | '' = '';
+  direccionOrden: 'asc' | 'desc' = 'asc';
+
+  get filtroMaestras(): 'todos' | 'activos' | 'inactivos' {
+    return this.filtroEstado;
+  }
+  set filtroMaestras(val: 'todos' | 'activos' | 'inactivos') {
+    this.filtroEstado = val;
+  }
+
   motel: Motel | null = null;
   listaReservas: Reserva[] = [];
   cargandoReservas = false;
@@ -60,8 +130,15 @@ export class HomePage implements OnInit {
   guardandoReserva = false;
 
   modal = false;
-  toast = false;
-  mensaje = '';
+  modalNuevoMotel = false;
+  guardandoMotel = false;
+  motelEditandoId: number | string | null = null;
+  togglingMotelId: number | string | null = null;
+  previewFoto: string = '';
+  estrellasSeleccionadas: number = 5;
+  estrellasHover: number = 0;
+
+  alertaActiva: CustomAlertConfig | null = null;
 
   verNuevaClave = false;
   cambiandoClave = false;
@@ -74,11 +151,23 @@ export class HomePage implements OnInit {
   private alertCtrl = inject(AlertController);
   private cdr = inject(ChangeDetectorRef);
   private fb = inject(FormBuilder);
+  public loadingService = inject(LoadingService);
 
   reservaForm: FormGroup = this.fb.group({
     fecha: ['', [Validators.required]],
-    hora: ['08:00', [Validators.required]],
-    periodo: ['PM', [Validators.required]]
+    hora: ['20:00', [Validators.required]]
+  });
+
+  nuevoMotelForm: FormGroup = this.fb.group({
+    nombre: ['', [Validators.required]],
+    direccion: ['', [Validators.required]],
+    descripcion: ['', [Validators.required]],
+    precio: ['$45.000 / noche', [Validators.required]],
+    estrellas: ['5.0', [Validators.required]],
+    imagen: [''],
+    lat: [4.6750, [Validators.required]],
+    lon: [-74.0550, [Validators.required]],
+    activo: [true]
   });
 
   cambioClaveForm: FormGroup = this.fb.group({
@@ -112,14 +201,138 @@ export class HomePage implements OnInit {
       lockClosed,
       eye,
       eyeOff,
-      alertCircle
+      alertCircle,
+      business,
+      add,
+      trash,
+      cloudUpload,
+      image,
+      checkmarkCircleOutline,
+      closeCircleOutline,
+      create,
+      removeCircleOutline,
+      mapOutline,
+      starOutline,
+      warning,
+      informationCircle,
+      closeCircle,
+      funnel,
+      swapVerticalOutline,
+      arrowUp,
+      arrowDown
     });
   }
 
   ngOnInit() {
     this.usuario = this.authService.getCurrentUser();
-    this.moteles = this.motelService.getMoteles();
+    this.cargarMoteles();
     this.cargarReservas();
+  }
+
+  cargarMoteles(mostrarOverlay = true) {
+    if (mostrarOverlay) {
+      this.loadingService.show('Cargando moteles desde la base de datos...');
+    }
+    this.cargandoMoteles = true;
+    this.motelService.getMoteles().subscribe({
+      next: (lista) => {
+        this.todosLosMoteles = lista || [];
+        this.moteles = this.todosLosMoteles.filter(m => m.activo !== false);
+        this.cargandoMoteles = false;
+        this.loadingService.hide();
+        if (this.seccionActual === 'cerca') {
+          this.iniciarMapaCerca();
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.todosLosMoteles = this.motelService.getMotelesLocales();
+        this.moteles = this.todosLosMoteles.filter(m => m.activo !== false);
+        this.cargandoMoteles = false;
+        this.loadingService.hide();
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  get motelesFiltrados(): Motel[] {
+    let lista = [...this.todosLosMoteles];
+
+    if (this.columnaOrden) {
+      lista.sort((a, b) => {
+        const valA: any = a[this.columnaOrden as keyof Motel];
+        const valB: any = b[this.columnaOrden as keyof Motel];
+
+        if (this.columnaOrden === 'nombre') {
+          const sA = (valA || '').toString().toLowerCase();
+          const sB = (valB || '').toString().toLowerCase();
+          return this.direccionOrden === 'asc' ? sA.localeCompare(sB) : sB.localeCompare(sA);
+        }
+
+        if (this.columnaOrden === 'precio') {
+          const numA = parseInt(String(valA || '').replace(/\D/g, ''), 10) || 0;
+          const numB = parseInt(String(valB || '').replace(/\D/g, ''), 10) || 0;
+          return this.direccionOrden === 'asc' ? numA - numB : numB - numA;
+        }
+
+        if (this.columnaOrden === 'estrellas') {
+          const numA = parseFloat(String(valA || '0')) || 0;
+          const numB = parseFloat(String(valB || '0')) || 0;
+          return this.direccionOrden === 'asc' ? numA - numB : numB - numA;
+        }
+
+        if (this.columnaOrden === 'activo') {
+          const stateA = a.activo !== false ? 1 : 0;
+          const stateB = b.activo !== false ? 1 : 0;
+          return this.direccionOrden === 'asc' ? stateB - stateA : stateA - stateB;
+        }
+
+        return 0;
+      });
+    }
+
+    return lista;
+  }
+
+  ciclarFiltroEstado() {
+    if (this.filtroEstado === 'todos') {
+      this.filtroEstado = 'activos';
+    } else if (this.filtroEstado === 'activos') {
+      this.filtroEstado = 'inactivos';
+    } else {
+      this.filtroEstado = 'todos';
+    }
+    this.cdr.markForCheck();
+  }
+
+  cambiarOrden(columna: 'nombre' | 'precio' | 'estrellas' | 'activo') {
+    if (this.columnaOrden === columna) {
+      if (this.direccionOrden === 'asc') {
+        this.direccionOrden = 'desc';
+      } else {
+        this.columnaOrden = '';
+        this.direccionOrden = 'asc';
+      }
+    } else {
+      this.columnaOrden = columna;
+      this.direccionOrden = 'asc';
+    }
+    this.cdr.markForCheck();
+  }
+
+  getIconoOrden(columna: string): string {
+    if (this.columnaOrden !== columna) {
+      return 'swap-vertical-outline';
+    }
+    return this.direccionOrden === 'asc' ? 'arrow-up' : 'arrow-down';
+  }
+
+  get totalActivos(): number {
+    return this.todosLosMoteles.filter(m => m.activo !== false).length;
+  }
+
+  get totalInactivos(): number {
+    return this.todosLosMoteles.filter(m => m.activo === false).length;
   }
 
   async cargarReservas() {
@@ -139,6 +352,78 @@ export class HomePage implements OnInit {
     this.cdr.markForCheck();
   }
 
+  async cancelarReservaConfirm(reserva: Reserva) {
+    if (reserva.estado === 'Cancelada') return;
+
+    const confirmar = await this.mostrarAlerta({
+      tipo: 'warning',
+      titulo: '¿Cancelar Reserva?',
+      subtitulo: reserva.motel_nombre,
+      mensaje: `¿Estás seguro de que deseas cancelar tu reserva para el día ${reserva.fecha} a las ${reserva.hora}?`,
+      textoBoton: 'Sí, Cancelar Reserva',
+      mostrarCancelar: true,
+      textoCancelar: 'Mantener'
+    });
+
+    if (confirmar) {
+      this.mostrarLoading('Cancelando reserva...');
+      try {
+        await firstValueFrom(
+          this.http.put(`${environment.apiUrl}/reservas/${reserva.id}/cancelar`, {})
+        );
+        this.ocultarLoading();
+        await this.cargarReservas();
+
+        await this.mostrarAlerta({
+          tipo: 'info',
+          titulo: 'Reserva Cancelada',
+          subtitulo: reserva.motel_nombre,
+          mensaje: 'Tu reserva ha sido cancelada exitosamente.',
+          textoBoton: 'Entendido'
+        });
+      } catch {
+        this.ocultarLoading();
+        await this.mostrarAlerta({
+          tipo: 'error',
+          titulo: 'Error al Cancelar',
+          mensaje: 'No se pudo cancelar la reserva en el servidor. Intenta nuevamente.',
+          textoBoton: 'Aceptar'
+        });
+      }
+    }
+  }
+
+  async eliminarReservaConfirm(reserva: Reserva) {
+    const confirmar = await this.mostrarAlerta({
+      tipo: 'warning',
+      titulo: '¿Eliminar del Historial?',
+      subtitulo: reserva.motel_nombre,
+      mensaje: '¿Deseas eliminar permanentemente esta reserva de tu historial?',
+      textoBoton: 'Sí, Eliminar',
+      mostrarCancelar: true,
+      textoCancelar: 'Cancelar'
+    });
+
+    if (confirmar) {
+      this.mostrarLoading('Eliminando reserva...');
+      try {
+        await firstValueFrom(
+          this.http.delete(`${environment.apiUrl}/reservas/${reserva.id}`)
+        );
+        this.ocultarLoading();
+        await this.cargarReservas();
+      } catch {
+        this.ocultarLoading();
+        await this.mostrarAlerta({
+          tipo: 'error',
+          titulo: 'Error al Eliminar',
+          mensaje: 'No se pudo eliminar la reserva del historial.',
+          textoBoton: 'Aceptar'
+        });
+      }
+    }
+  }
+
   toggleMenu() {
     this.menuAbierto = !this.menuAbierto;
   }
@@ -154,6 +439,8 @@ export class HomePage implements OnInit {
       this.cargarReservas();
     } else if (seccion === 'cerca') {
       setTimeout(() => this.iniciarMapaCerca(), 150);
+    } else if (seccion === 'maestras' || seccion === 'moteles') {
+      this.cargarMoteles();
     }
     this.cdr.markForCheck();
   }
@@ -187,8 +474,7 @@ export class HomePage implements OnInit {
     this.motel = m;
     this.reservaForm.patchValue({
       fecha: new Date().toISOString().split('T')[0],
-      hora: '08:00',
-      periodo: 'PM'
+      hora: '20:00'
     });
     this.modal = true;
     this.cdr.markForCheck();
@@ -199,6 +485,27 @@ export class HomePage implements OnInit {
     this.cdr.markForCheck();
   }
 
+  abrirSelector(event: Event) {
+    try {
+      (event.target as HTMLInputElement)?.showPicker?.();
+    } catch {
+    }
+  }
+
+  formatearHora12h(hora: string): string {
+    if (!hora) return '08:00 PM';
+    if (hora.includes('AM') || hora.includes('PM')) return hora;
+    const partes = hora.split(':');
+    let h = parseInt(partes[0], 10);
+    const m = partes[1] || '00';
+    if (isNaN(h)) return hora;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    const hStr = h < 10 ? `0${h}` : `${h}`;
+    return `${hStr}:${m} ${ampm}`;
+  }
+
   async confirmar() {
     if (!this.motel || this.guardandoReserva) return;
 
@@ -207,14 +514,14 @@ export class HomePage implements OnInit {
       return;
     }
 
-    const { fecha, hora, periodo } = this.reservaForm.getRawValue();
+    const { fecha, hora } = this.reservaForm.getRawValue();
     const motelSeleccionado = this.motel;
-    const horaTexto = (hora || '08:00').trim();
-    const horaFinal = `${horaTexto} ${periodo || 'PM'}`;
+    const horaFinal = this.formatearHora12h(hora || '20:00');
     const usuarioId = this.usuario?.id || 1;
     const fechaReserva = fecha;
 
     this.guardandoReserva = true;
+    this.loadingService.show('Guardando tu reserva en la base de datos...');
     this.cdr.markForCheck();
 
     try {
@@ -229,43 +536,274 @@ export class HomePage implements OnInit {
 
       this.modal = false;
       this.guardandoReserva = false;
+      this.loadingService.hide();
       this.cdr.markForCheck();
 
       this.cargarReservas();
 
-      const alerta = await this.alertCtrl.create({
-        header: '¡Reserva Confirmada!',
-        subHeader: motelSeleccionado.nombre,
-        message: `Tu reserva para el día ${fechaReserva} a las ${horaFinal} ha sido guardada exitosamente en la base de datos.`,
-        backdropDismiss: false,
-        buttons: [
-          {
-            text: 'Ver Mis Reservas',
-            handler: () => {
-              this.cambiarSeccion('reservas');
-            }
-          },
-          {
-            text: 'Aceptar',
-            role: 'confirm'
-          }
-        ]
+      const verReservas = await this.mostrarAlerta({
+        tipo: 'success',
+        titulo: '¡Reserva Confirmada!',
+        subtitulo: motelSeleccionado.nombre,
+        mensaje: `Tu reserva para el día ${fechaReserva} a las ${horaFinal} ha sido guardada exitosamente en la base de datos.`,
+        textoBoton: 'Ver Mis Reservas',
+        mostrarCancelar: true,
+        textoCancelar: 'Cerrar'
       });
-      await alerta.present();
+      if (verReservas) {
+        this.cambiarSeccion('reservas');
+      }
 
     } catch (error: any) {
       console.error('[CONFIRMAR RESERVA ERROR]', error);
       this.guardandoReserva = false;
+      this.loadingService.hide();
       this.cdr.markForCheck();
 
-      const alertaError = await this.alertCtrl.create({
-        header: 'Error al Reservar',
-        message: 'No se pudo guardar la reserva en la base de datos. Por favor verifica e intenta nuevamente.',
-        buttons: ['Aceptar']
+      await this.mostrarAlerta({
+        tipo: 'error',
+        titulo: 'Error al Reservar',
+        mensaje: 'No se pudo guardar la reserva en la base de datos. Por favor verifica e intenta nuevamente.',
+        textoBoton: 'Aceptar'
       });
-      await alertaError.present();
     }
   }
+
+
+  abrirModalNuevoMotel() {
+    this.motelEditandoId = null;
+    this.previewFoto = '';
+    this.estrellasSeleccionadas = 5;
+    this.estrellasHover = 0;
+    this.nuevoMotelForm.reset({
+      nombre: '',
+      direccion: '',
+      descripcion: '',
+      precio: '$45.000 / noche',
+      estrellas: '5.0',
+      imagen: '',
+      lat: 4.6750,
+      lon: -74.0550,
+      activo: true
+    });
+    this.modalNuevoMotel = true;
+    this.cdr.markForCheck();
+  }
+
+  abrirModalEditarMotel(motel: Motel) {
+    this.motelEditandoId = motel.id;
+    this.previewFoto = motel.imagen || '';
+    const numEstrellas = Math.round(parseFloat(motel.estrellas || '5')) || 5;
+    this.estrellasSeleccionadas = Math.min(Math.max(numEstrellas, 1), 5);
+    this.estrellasHover = 0;
+    this.nuevoMotelForm.reset({
+      nombre: motel.nombre || '',
+      direccion: motel.direccion || '',
+      descripcion: motel.descripcion || '',
+      precio: motel.precio || '$45.000 / noche',
+      estrellas: motel.estrellas || '5.0',
+      imagen: motel.imagen || '',
+      lat: motel.lat || 4.6750,
+      lon: motel.lon || -74.0550,
+      activo: motel.activo !== false
+    });
+    this.modalNuevoMotel = true;
+    this.cdr.markForCheck();
+  }
+
+  seleccionarEstrellas(n: number) {
+    this.estrellasSeleccionadas = n;
+    this.nuevoMotelForm.patchValue({ estrellas: `${n}.0` });
+    this.cdr.markForCheck();
+  }
+
+  getEtiquetaCalificacion(estrellas: number): string {
+    switch (estrellas) {
+      case 5: return 'Excelente';
+      case 4: return 'Muy Bueno';
+      case 3: return 'Bueno';
+      case 2: return 'Regular';
+      case 1: return 'Básico';
+      default: return `${estrellas}.0`;
+    }
+  }
+
+  cerrarModalNuevoMotel() {
+    this.modalNuevoMotel = false;
+    this.motelEditandoId = null;
+    this.previewFoto = '';
+    this.cdr.markForCheck();
+  }
+
+  onFotoSeleccionada(event: Event) {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64 = e.target?.result as string;
+        this.previewFoto = base64;
+        this.nuevoMotelForm.patchValue({ imagen: base64 });
+        this.cdr.markForCheck();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removerFoto() {
+    this.previewFoto = '';
+    this.nuevoMotelForm.patchValue({ imagen: '' });
+    this.cdr.markForCheck();
+  }
+
+  usarMiUbicacionParaMotel() {
+    navigator.geolocation?.getCurrentPosition(
+      pos => {
+        this.nuevoMotelForm.patchValue({
+          lat: Number(pos.coords.latitude.toFixed(4)),
+          lon: Number(pos.coords.longitude.toFixed(4))
+        });
+        this.cdr.markForCheck();
+      },
+      () => {
+        this.nuevoMotelForm.patchValue({ lat: 4.6750, lon: -74.0550 });
+      }
+    );
+  }
+
+  async guardarNuevoMotel() {
+    if (this.nuevoMotelForm.invalid) {
+      this.nuevoMotelForm.markAllAsTouched();
+      return;
+    }
+
+    this.guardandoMotel = true;
+    this.cdr.markForCheck();
+
+    const formVal = this.nuevoMotelForm.getRawValue();
+    const payload = {
+      ...formVal,
+      imagen: formVal.imagen || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80'
+    };
+
+    if (this.motelEditandoId) {
+      this.motelService.actualizarMotel(this.motelEditandoId, payload).subscribe({
+        next: async (res) => {
+          this.guardandoMotel = false;
+          this.modalNuevoMotel = false;
+          this.motelEditandoId = null;
+          this.cargarMoteles(false);
+          this.cdr.markForCheck();
+
+          await this.mostrarAlerta({
+            tipo: 'success',
+            titulo: '¡Motel Actualizado!',
+            subtitulo: payload.nombre,
+            mensaje: `Los datos del motel "${payload.nombre}" han sido actualizados exitosamente en la base de datos.`,
+            textoBoton: 'Entendido'
+          });
+        },
+        error: async (err) => {
+          this.guardandoMotel = false;
+          this.cdr.markForCheck();
+          await this.mostrarAlerta({
+            tipo: 'error',
+            titulo: 'Error al Actualizar',
+            mensaje: err?.error?.message || 'No se pudo actualizar el motel en el servidor. Intenta nuevamente.',
+            textoBoton: 'Aceptar'
+          });
+        }
+      });
+    } else {
+      this.motelService.crearMotel(payload).subscribe({
+        next: async (res) => {
+          this.guardandoMotel = false;
+          this.modalNuevoMotel = false;
+          this.cargarMoteles(false);
+          this.cdr.markForCheck();
+
+          await this.mostrarAlerta({
+            tipo: 'success',
+            titulo: '¡Motel Registrado!',
+            subtitulo: payload.nombre,
+            mensaje: `El motel "${payload.nombre}" ha sido guardado exitosamente en el catálogo.`,
+            textoBoton: 'Entendido'
+          });
+        },
+        error: async (err) => {
+          this.guardandoMotel = false;
+          this.cdr.markForCheck();
+          await this.mostrarAlerta({
+            tipo: 'error',
+            titulo: 'Error al Registrar',
+            mensaje: err?.error?.message || 'No se pudo guardar el motel en el servidor. Intenta nuevamente.',
+            textoBoton: 'Aceptar'
+          });
+        }
+      });
+    }
+  }
+
+  toggleEstadoMotel(motel: Motel, event?: Event) {
+    const checkbox = event?.target as HTMLInputElement;
+    this.togglingMotelId = motel.id;
+    this.motelService.toggleActivo(motel.id).subscribe({
+      next: async (res) => {
+        this.togglingMotelId = null;
+        if (res && res.data) {
+          motel.activo = res.data.activo;
+        } else {
+          motel.activo = !motel.activo;
+        }
+        this.moteles = this.todosLosMoteles.filter(m => m.activo !== false);
+        this.cdr.detectChanges();
+
+        await this.mostrarAlerta({
+          tipo: motel.activo ? 'success' : 'warning',
+          titulo: motel.activo ? '¡Motel Activado!' : 'Motel Desactivado',
+          subtitulo: motel.nombre,
+          mensaje: `El motel "${motel.nombre}" ha sido ${motel.activo ? 'activado exitosamente y ahora es visible en Inicio.' : 'desactivado y ha quedado oculto en Inicio.'}`,
+          textoBoton: 'Entendido'
+        });
+      },
+      error: async (err) => {
+        console.error('[TOGGLE ERROR]', err);
+        this.togglingMotelId = null;
+        if (checkbox) {
+          checkbox.checked = motel.activo !== false;
+        }
+        this.cdr.detectChanges();
+
+        await this.mostrarAlerta({
+          tipo: 'error',
+          titulo: 'Error al Cambiar Estado',
+          mensaje: 'Error al cambiar estado del motel. Revisa la consola o la conexión con el servidor.',
+          textoBoton: 'Aceptar'
+        });
+      }
+    });
+  }
+
+  async eliminarMotelConfirm(motel: Motel) {
+    const confirmarEliminar = await this.mostrarAlerta({
+      tipo: 'warning',
+      titulo: '¿Eliminar Motel?',
+      subtitulo: motel.nombre,
+      mensaje: '¿Estás seguro de que deseas eliminar este motel? Esta acción no se puede deshacer.',
+      textoBoton: 'Sí, Eliminar',
+      mostrarCancelar: true,
+      textoCancelar: 'Cancelar'
+    });
+
+    if (confirmarEliminar) {
+      this.motelService.eliminarMotel(motel.id).subscribe({
+        next: () => {
+          this.cargarMoteles();
+        }
+      });
+    }
+  }
+
 
   toggleVerNuevaClave() {
     this.verNuevaClave = !this.verNuevaClave;
@@ -321,12 +859,12 @@ export class HomePage implements OnInit {
         this.exitoClavePerfil = res.message;
         this.cdr.markForCheck();
 
-        const alerta = await this.alertCtrl.create({
-          header: '¡Contraseña Actualizada!',
-          message: 'Tu contraseña ha sido guardada exitosamente en la base de datos.',
-          buttons: ['Aceptar']
+        await this.mostrarAlerta({
+          tipo: 'success',
+          titulo: '¡Contraseña Actualizada!',
+          mensaje: 'Tu nueva clave ha sido guardada exitosamente en la base de datos.',
+          textoBoton: 'Aceptar'
         });
-        await alerta.present();
       } else {
         this.errorClavePerfil = res.message;
         this.cdr.markForCheck();
@@ -340,5 +878,54 @@ export class HomePage implements OnInit {
 
   salir() {
     this.authService.logout();
+  }
+
+  mostrarAlerta(config: Omit<CustomAlertConfig, 'resolve'>): Promise<boolean> {
+    return new Promise((resolve) => {
+      this.alertaActiva = { ...config, resolve };
+      this.cdr.markForCheck();
+    });
+  }
+
+  confirmarAlertaCustom() {
+    if (this.alertaActiva?.resolve) {
+      this.alertaActiva.resolve(true);
+    }
+    this.alertaActiva = null;
+    this.cdr.markForCheck();
+  }
+
+  cancelarAlertaCustom() {
+    if (this.alertaActiva?.resolve) {
+      this.alertaActiva.resolve(false);
+    }
+    this.alertaActiva = null;
+    this.cdr.markForCheck();
+  }
+
+  cerrarAlertaCustom() {
+    if (this.alertaActiva?.mostrarCancelar) {
+      this.cancelarAlertaCustom();
+    } else {
+      this.confirmarAlertaCustom();
+    }
+  }
+
+  getAlertaIcono(tipo?: string): string {
+    switch (tipo) {
+      case 'success': return 'checkmark-circle';
+      case 'error': return 'close-circle';
+      case 'warning': return 'warning';
+      case 'info': return 'information-circle';
+      default: return 'checkmark-circle';
+    }
+  }
+
+  mostrarLoading(mensaje: string = 'Cargando...') {
+    this.loadingService.show(mensaje);
+  }
+
+  ocultarLoading() {
+    this.loadingService.hide();
   }
 }

@@ -92,6 +92,55 @@ const db = {
     return store.moteles;
   },
 
+  async createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas = '4.8', lat = 4.675, lon = -74.055, activo = true }) {
+    const newId = store.moteles.length ? Math.max(...store.moteles.map(m => m.id)) + 1 : 1;
+    const nuevoMotel = {
+      id: newId,
+      nombre: (nombre || '').trim(),
+      direccion: (direccion || '').trim(),
+      descripcion: (descripcion || '').trim(),
+      precio: (precio || '').trim(),
+      imagen: (imagen || '').trim() || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+      estrellas: estrellas ? String(estrellas) : '4.8',
+      lat: Number(lat) || 4.675,
+      lon: Number(lon) || -74.055,
+      activo: activo !== false
+    };
+    store.moteles.push(nuevoMotel);
+    saveData(store);
+    return nuevoMotel;
+  },
+
+  async toggleMotelActivo(id) {
+    const motel = store.moteles.find(m => m.id === Number(id));
+    if (motel) {
+      motel.activo = motel.activo === false ? true : false;
+      saveData(store);
+      return motel;
+    }
+    return null;
+  },
+
+  async updateMotel(id, data) {
+    const motel = store.moteles.find(m => m.id === Number(id));
+    if (motel) {
+      Object.assign(motel, data);
+      saveData(store);
+      return motel;
+    }
+    return null;
+  },
+
+  async deleteMotel(id) {
+    const index = store.moteles.findIndex(m => m.id === Number(id));
+    if (index !== -1) {
+      const deleted = store.moteles.splice(index, 1);
+      saveData(store);
+      return deleted[0];
+    }
+    return null;
+  },
+
   async createReserva({ motel_id, usuario_id, fecha, hora }) {
     const newId = store.reservas.length ? Math.max(...store.reservas.map(r => r.id)) + 1 : 1;
     const motel = store.moteles.find(m => m.id === Number(motel_id));
@@ -102,6 +151,7 @@ const db = {
       usuario_id: Number(usuario_id),
       fecha,
       hora,
+      estado: 'Confirmada',
       creado_en: new Date().toISOString(),
       motel_nombre: motel ? motel.nombre : '',
       direccion: motel ? motel.direccion : '',
@@ -114,9 +164,30 @@ const db = {
     return { insertId: newId };
   },
 
+  async cancelReserva(id) {
+    const reserva = store.reservas.find(r => r.id === Number(id));
+    if (reserva) {
+      reserva.estado = 'Cancelada';
+      saveData(store);
+      return reserva;
+    }
+    return null;
+  },
+
+  async deleteReserva(id) {
+    const index = store.reservas.findIndex(r => r.id === Number(id));
+    if (index !== -1) {
+      const deleted = store.reservas.splice(index, 1);
+      saveData(store);
+      return deleted[0];
+    }
+    return null;
+  },
+
   async getReservasByUser(usuarioId) {
     return store.reservas
       .filter(r => r.usuario_id === Number(usuarioId))
+      .map(r => ({ ...r, estado: r.estado || 'Confirmada' }))
       .sort((a, b) => b.id - a.id);
   },
 

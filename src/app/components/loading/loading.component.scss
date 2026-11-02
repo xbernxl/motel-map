@@ -1,0 +1,230 @@
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: all;
+  user-select: none;
+  animation: overlayFadeIn 0.22s ease-out forwards;
+}
+
+.loading-card {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 36px 28px 30px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  animation: cardScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #f43f5e, #be123c, #fb7185);
+  }
+}
+
+.svg-loader-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
+
+  .loader-halo {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.25) 0%, rgba(244, 63, 94, 0) 70%);
+    animation: haloPulse 2s ease-in-out infinite;
+  }
+
+  .loader-ring {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    transform: rotate(-90deg);
+
+    .ring-track {
+      fill: none;
+      stroke: #f1f5f9;
+      stroke-width: 4;
+    }
+
+    .ring-spinner {
+      fill: none;
+      stroke: #f43f5e;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 340;
+      stroke-dashoffset: 240;
+      animation: rotateRing 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transform-origin: center;
+    }
+  }
+
+  .logo-box {
+    position: relative;
+    z-index: 2;
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(244, 63, 94, 0.3);
+    animation: floatLogo 2.5s ease-in-out infinite alternate;
+
+    .loading-logo-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+  }
+}
+
+.loading-header {
+  width: 100%;
+  margin-bottom: 20px;
+
+  .loading-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 8px;
+    letter-spacing: -0.3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    .loading-dots {
+      display: inline-flex;
+      span {
+        opacity: 0;
+        animation: dotPulse 1.4s infinite ease-in-out;
+
+        &:nth-child(1) { animation-delay: 0s; }
+        &:nth-child(2) { animation-delay: 0.2s; }
+        &:nth-child(3) { animation-delay: 0.4s; }
+      }
+    }
+  }
+
+  .loading-msg {
+    font-size: 0.94rem;
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.loading-progress-bar {
+  width: 100%;
+  height: 5px;
+  background: #f1f5f9;
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+
+  .loading-shimmer-thumb {
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 40%;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #f43f5e, #be123c, #fb7185);
+    animation: shimmerMove 1.4s infinite ease-in-out;
+  }
+}
+
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cardScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rotateRing {
+  0% {
+    transform: rotate(0deg);
+    stroke-dashoffset: 320;
+  }
+  50% {
+    transform: rotate(180deg);
+    stroke-dashoffset: 140;
+  }
+  100% {
+    transform: rotate(360deg);
+    stroke-dashoffset: 320;
+  }
+}
+
+@keyframes floatLogo {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes haloPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+@keyframes shimmerMove {
+  0% {
+    left: -40%;
+    width: 30%;
+  }
+  50% {
+    left: 35%;
+    width: 45%;
+  }
+  100% {
+    left: 100%;
+    width: 30%;
+  }
+}

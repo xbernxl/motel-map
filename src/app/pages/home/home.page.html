@@ -69,6 +69,14 @@
 
       <button 
         class="opcion-menu" 
+        [class.activa]="seccionActual === 'maestras'" 
+        (click)="cambiarSeccion('maestras')">
+        <ion-icon name="business"></ion-icon>
+        <span>MAESTRAS</span>
+      </button>
+
+      <button 
+        class="opcion-menu" 
         [class.activa]="seccionActual === 'perfil'" 
         (click)="cambiarSeccion('perfil')">
         <ion-icon name="person"></ion-icon>
@@ -115,24 +123,59 @@
         <table class="tabla-reservas">
           <thead>
             <tr>
-              <th>#</th>
+              <th class="th-num">#</th>
               <th>Motel</th>
               <th>Dirección</th>
               <th>Fecha</th>
               <th>Hora</th>
               <th>Tarifa</th>
               <th>Estado</th>
+              <th style="text-align: right;">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let r of listaReservas; let i = index">
-              <td>{{ i + 1 }}</td>
+            <tr *ngFor="let r of listaReservas; let i = index" [class.fila-cancelada]="r.estado === 'Cancelada'">
+              <td class="col-num">{{ i + 1 }}</td>
               <td class="col-nombre">{{ r.motel_nombre }}</td>
-              <td>{{ r.direccion }}</td>
-              <td>{{ r.fecha }}</td>
-              <td><span class="badge-hora">{{ r.hora }}</span></td>
-              <td class="col-precio">{{ r.precio }}</td>
-              <td><span class="badge-confirmado">Confirmada</span></td>
+              <td class="col-dir">
+                <span class="dir-wrap">
+                  <ion-icon name="location-outline"></ion-icon>
+                  <span>{{ r.direccion }}</span>
+                </span>
+              </td>
+              <td class="col-fecha">{{ r.fecha }}</td>
+              <td>
+                <span class="badge-hora">
+                  <ion-icon name="time-outline"></ion-icon>
+                  <span>{{ r.hora }}</span>
+                </span>
+              </td>
+              <td class="col-precio font-semibold">{{ r.precio }}</td>
+              <td>
+                <span class="badge-status" [class.badge-activo]="r.estado !== 'Cancelada'" [class.badge-inactivo]="r.estado === 'Cancelada'">
+                  <ion-icon [name]="r.estado === 'Cancelada' ? 'close-circle-outline' : 'checkmark-circle'"></ion-icon>
+                  <span>{{ r.estado || 'Confirmada' }}</span>
+                </span>
+              </td>
+              <td style="text-align: right;" class="col-acciones">
+                <div class="acciones-wrap">
+                  <button 
+                    *ngIf="r.estado !== 'Cancelada'"
+                    type="button" 
+                    class="btn-accion-cancelar" 
+                    (click)="cancelarReservaConfirm(r)" 
+                    title="Cancelar reserva">
+                    <ion-icon name="close-circle-outline"></ion-icon>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn-accion-eliminar" 
+                    (click)="eliminarReservaConfirm(r)" 
+                    title="Eliminar del historial">
+                    <ion-icon name="trash"></ion-icon>
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -142,7 +185,10 @@
         <ion-icon name="calendar" class="icono-destacado"></ion-icon>
         <h2>Sin Reservas</h2>
         <p>Aún no tienes reservas registradas en la base de datos.</p>
-        <button class="btn-negro" (click)="cambiarSeccion('moteles')">Explorar y Reservar</button>
+        <button type="button" class="btn-negro" (click)="cambiarSeccion('moteles')">
+          <ion-icon name="compass"></ion-icon>
+          <span>Explorar y Reservar</span>
+        </button>
       </div>
     </div>
 
@@ -157,7 +203,7 @@
           <span class="dato-valor">@{{ usuario?.username }}</span>
         </div>
         <div class="perfil-dato-item">
-          <span class="dato-label">Rol en el sistema</span>
+          <span class="dato-label">Perfil</span>
           <span class="badge-rol">{{ usuario?.role || 'cliente' }}</span>
         </div>
       </div>
@@ -220,6 +266,119 @@
       </div>  
     </div>
 
+    <div *ngIf="seccionActual === 'maestras'" class="seccion-maestras">
+      <div class="header-section header-maestras">
+        <div>
+          <h1 class="page-title">Gestión de Moteles</h1>
+          <p class="page-subtitle">Administra el catálogo de moteles, fotos, tarifas y disponibilidad en tiempo real.</p>
+        </div>
+        <button type="button" class="btn-nuevo-motel" (click)="abrirModalNuevoMotel()">
+          <ion-icon name="add"></ion-icon>
+          <span>Nuevo Motel</span>
+        </button>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table class="tabla-reservas tabla-maestras">
+          <thead>
+            <tr>
+              <th class="th-foto">Foto</th>
+              <th class="th-sortable" (click)="cambiarOrden('nombre')" title="Clic para ordenar por Nombre">
+                <div class="th-content">
+                  <span>Nombre y Dirección</span>
+                  <ion-icon [name]="getIconoOrden('nombre')"></ion-icon>
+                </div>
+              </th>
+              <th class="th-sortable" (click)="cambiarOrden('precio')" title="Clic para ordenar por Tarifa">
+                <div class="th-content">
+                  <span>Tarifa</span>
+                  <ion-icon [name]="getIconoOrden('precio')"></ion-icon>
+                </div>
+              </th>
+              <th class="th-sortable" (click)="cambiarOrden('estrellas')" title="Clic para ordenar por Calificación">
+                <div class="th-content">
+                  <span>Calificación</span>
+                  <ion-icon [name]="getIconoOrden('estrellas')"></ion-icon>
+                </div>
+              </th>
+              <th class="th-sortable" (click)="cambiarOrden('activo')" title="Clic para ordenar por Estado">
+                <div class="th-content">
+                  <span>Estado</span>
+                  <ion-icon [name]="getIconoOrden('activo')"></ion-icon>
+                </div>
+              </th>
+              <th style="text-align: center;">Activar / Desactivar</th>
+              <th style="text-align: right;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of motelesFiltrados" [class.fila-inactiva]="m.activo === false">
+              <td class="col-foto">
+                <img [src]="m.imagen" [alt]="m.nombre" class="thumb-motel" />
+              </td>
+              <td class="col-info">
+                <strong class="motel-admin-nombre">{{ m.nombre }}</strong>
+                <span class="motel-admin-dir">
+                  <ion-icon name="location"></ion-icon>
+                  {{ m.direccion }}
+                </span>
+              </td>
+              <td class="col-precio font-semibold">{{ m.precio }}</td>
+              <td>
+                <span class="badge-star">
+                  <ion-icon name="star"></ion-icon>
+                  {{ m.estrellas || '4.8' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-status" [class.badge-activo]="m.activo !== false" [class.badge-inactivo]="m.activo === false">
+                  <ion-icon [name]="m.activo !== false ? 'checkmark-circle' : 'close-circle-outline'"></ion-icon>
+                  {{ m.activo !== false ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td style="text-align: center;">
+                <label class="switch-toggle" [title]="m.activo !== false ? 'Click para desactivar' : 'Click para activar'">
+                  <input 
+                    type="checkbox" 
+                    [checked]="m.activo !== false" 
+                    [disabled]="togglingMotelId === m.id"
+                    (change)="toggleEstadoMotel(m, $event)" 
+                  />
+                  <span class="slider round"></span>
+                </label>
+              </td>
+              <td style="text-align: right;" class="col-acciones">
+                <div class="acciones-wrap">
+                  <button type="button" class="btn-accion-editar" (click)="abrirModalEditarMotel(m)" title="Editar motel">
+                    <ion-icon name="create"></ion-icon>
+                  </button>
+                  <button type="button" class="btn-eliminar-motel" (click)="eliminarMotelConfirm(m)" title="Eliminar motel">
+                    <ion-icon name="trash"></ion-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="todosLosMoteles.length === 0">
+              <td colspan="7" style="text-align: center; padding: 32px; color: #94a3b8;">
+                No hay moteles registrados en la base de datos.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+            <div class="tarjeta-seccion" *ngIf="!cargandoMoteles && motelesFiltrados.length === 0">
+        <ion-icon name="business" class="icono-destacado"></ion-icon>
+        <h2>No hay moteles en esta categoría</h2>
+        <p>Agrega un nuevo motel para comenzar a ofrecerlo a los clientes.</p>
+        <button type="button" class="btn-negro" (click)="abrirModalNuevoMotel()">
+          <ion-icon name="add"></ion-icon>
+          <span>Registrar Nuevo Motel</span>
+        </button>
+      </div>
+    </div>
+
   </main>
 
   <ion-modal [isOpen]="modal" (didDismiss)="cerrarModal()" class="custom-detail-modal">
@@ -270,6 +429,7 @@
                   type="date" 
                   class="campo-input" 
                   formControlName="fecha" 
+                  (click)="abrirSelector($event)"
                 />
               </div>
 
@@ -278,21 +438,13 @@
                   <ion-icon name="time"></ion-icon>
                   <span>Hora de llegada</span>
                 </label>
-                <div class="hora-input-grupo">
-                  <input 
-                    id="reserva-hora"
-                    type="text" 
-                    class="campo-input input-hora-texto" 
-                    placeholder="Ej: 08:30" 
-                    formControlName="hora" 
-                  />
-                  <select 
-                    class="campo-input select-am-pm" 
-                    formControlName="periodo">
-                    <option value="PM">PM</option>
-                    <option value="AM">AM</option>
-                  </select>
-                </div>
+                <input 
+                  id="reserva-hora"
+                  type="time" 
+                  class="campo-input" 
+                  formControlName="hora" 
+                  (click)="abrirSelector($event)"
+                />
               </div>
             </div>
 
@@ -311,13 +463,228 @@
     </ng-template>
   </ion-modal>
 
-  <ion-toast
-    [isOpen]="toast"
-    [message]="mensaje"
-    [duration]="3000"
-    (didDismiss)="toast = false"
-    color="dark"
-    position="bottom">
-  </ion-toast>
+  <ion-modal [isOpen]="modalNuevoMotel" (didDismiss)="cerrarModalNuevoMotel()" class="custom-admin-modal">
+    <ng-template>
+      <div class="admin-modal-card">
+        <div class="admin-modal-header">
+          <div class="modal-header-info">
+            <div class="modal-icon-badge">
+              <ion-icon name="business"></ion-icon>
+            </div>
+            <div>
+              <h2 class="admin-modal-title">{{ motelEditandoId ? 'Editar Motel' : 'Registrar Nuevo Motel' }}</h2>
+              <p class="admin-modal-subtitle">{{ motelEditandoId ? 'Modifica la información, fotos o tarifas del motel.' : 'Carga la foto y completa los datos para publicarlo en el catálogo.' }}</p>
+            </div>
+          </div>
+          <button type="button" class="btn-modal-close-admin" (click)="cerrarModalNuevoMotel()" aria-label="Cerrar modal">
+            <ion-icon name="close"></ion-icon>
+          </button>
+        </div>
+
+        <form [formGroup]="nuevoMotelForm" (ngSubmit)="guardarNuevoMotel()" class="admin-modal-body">
+          
+          <div class="campo-admin-box">
+            <label class="form-section-label">
+              <ion-icon name="image"></ion-icon>
+              <span>Fotografía del Motel *</span>
+            </label>
+
+            <div class="foto-dropzone" *ngIf="!previewFoto">
+              <input type="file" id="foto-input" accept="image/*" (change)="onFotoSeleccionada($event)" class="file-hidden-input" />
+              <label for="foto-input" class="dropzone-label">
+                <ion-icon name="cloud-upload" class="upload-icon"></ion-icon>
+                <span class="upload-title">Haz clic aquí para subir una foto desde tu equipo</span>
+                <span class="upload-hint">Soporta PNG, JPG, JPEG o WEBP</span>
+              </label>
+            </div>
+
+            <div class="foto-preview-box" *ngIf="previewFoto">
+              <img [src]="previewFoto" alt="Vista previa de la foto" class="preview-img" />
+              <div class="preview-overlay">
+                <button type="button" class="btn-quitar-foto" (click)="removerFoto()">
+                  <ion-icon name="trash"></ion-icon>
+                  <span>Cambiar Imagen</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="url-foto-wrap" *ngIf="!previewFoto">
+              <span class="o-divisor">O también puedes pegar el enlace (URL) de una imagen:</span>
+              <input 
+                type="url" 
+                class="campo-input" 
+                placeholder="https://images.unsplash.com/..." 
+                formControlName="imagen"
+                (input)="previewFoto = nuevoMotelForm.get('imagen')?.value" 
+              />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="campo-admin">
+              <label for="admin-nombre">Nombre del Motel *</label>
+              <input 
+                id="admin-nombre" 
+                type="text" 
+                class="campo-input" 
+                placeholder="Ej: Motel Los Ángeles" 
+                formControlName="nombre" 
+              />
+              <span class="error-msg" *ngIf="nuevoMotelForm.get('nombre')?.touched && nuevoMotelForm.get('nombre')?.invalid">
+                El nombre es obligatorio.
+              </span>
+            </div>
+
+            <div class="campo-admin">
+              <label for="admin-tarifa">Tarifa / Precio *</label>
+              <input 
+                id="admin-tarifa" 
+                type="text" 
+                class="campo-input" 
+                placeholder="Ej: $50.000 / noche" 
+                formControlName="precio" 
+              />
+              <span class="error-msg" *ngIf="nuevoMotelForm.get('precio')?.touched && nuevoMotelForm.get('precio')?.invalid">
+                La tarifa es obligatoria.
+              </span>
+            </div>
+          </div>
+
+          <div class="campo-admin">
+            <label for="admin-direccion">Dirección Completa *</label>
+            <input 
+              id="admin-direccion" 
+              type="text" 
+              class="campo-input" 
+              placeholder="Ej: Av. Caracas #45-12, Sector Norte" 
+              formControlName="direccion" 
+            />
+            <span class="error-msg" *ngIf="nuevoMotelForm.get('direccion')?.touched && nuevoMotelForm.get('direccion')?.invalid">
+              La dirección es obligatoria.
+            </span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="campo-admin">
+              <label>Calificación (Estrellas)</label>
+              <div class="estrellas-selector-box">
+                <div class="estrellas-botones-wrap">
+                  <button 
+                    type="button" 
+                    *ngFor="let s of [1, 2, 3, 4, 5]" 
+                    class="btn-estrella-picker" 
+                    [class.estrella-activa]="s <= (estrellasHover || estrellasSeleccionadas)"
+                    (mouseenter)="estrellasHover = s"
+                    (mouseleave)="estrellasHover = 0"
+                    (click)="seleccionarEstrellas(s)"
+                    [attr.aria-label]="s + ' estrellas'">
+                    <ion-icon [name]="s <= (estrellasHover || estrellasSeleccionadas) ? 'star' : 'star-outline'"></ion-icon>
+                  </button>
+                </div>
+                <div class="calificacion-etiqueta-badge">
+                  <span class="nota-numero">{{ estrellasSeleccionadas }}.0</span>
+                  <span class="nota-texto">{{ getEtiquetaCalificacion(estrellasSeleccionadas) }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="campo-admin">
+              <label>Estado Inicial</label>
+              <div class="switch-field-row">
+                <label class="switch-toggle">
+                  <input type="checkbox" formControlName="activo" />
+                  <span class="slider round"></span>
+                </label>
+                <span class="switch-text">
+                  {{ nuevoMotelForm.get('activo')?.value ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="campo-admin">
+            <label for="admin-descripcion">Descripción y Servicios *</label>
+            <textarea 
+              id="admin-descripcion" 
+              rows="3" 
+              class="campo-input textarea-admin" 
+              placeholder="Ej: Suites temáticas con jacuzzi privado, sauna, luces LED regulables, sonido envolvente y servicio a la habitación 24 horas." 
+              formControlName="descripcion">
+            </textarea>
+            <span class="error-msg" *ngIf="nuevoMotelForm.get('descripcion')?.touched && nuevoMotelForm.get('descripcion')?.invalid">
+              La descripción es obligatoria.
+            </span>
+          </div>
+
+          <div class="ubicacion-mapa-box">
+            <div class="ubicacion-header">
+              <label class="form-section-label">
+                <ion-icon name="location"></ion-icon>
+                <span>Ubicación para el Mapa</span>
+              </label>
+              <button type="button" class="btn-geo-action" (click)="usarMiUbicacionParaMotel()">
+                <ion-icon name="navigate"></ion-icon>
+                <span>Usar mi ubicación actual</span>
+              </button>
+            </div>
+            <div class="form-grid-2">
+              <div class="campo-admin">
+                <label for="admin-lat">Latitud</label>
+                <input id="admin-lat" type="number" step="0.0001" class="campo-input" formControlName="lat" />
+              </div>
+              <div class="campo-admin">
+                <label for="admin-lon">Longitud</label>
+                <input id="admin-lon" type="number" step="0.0001" class="campo-input" formControlName="lon" />
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-modal-footer">
+            <button type="submit" class="btn-guardar-admin" [disabled]="guardandoMotel">
+              <ion-spinner *ngIf="guardandoMotel" name="crescent" style="width: 18px; height: 18px;"></ion-spinner>
+              <ion-icon *ngIf="!guardandoMotel" [name]="motelEditandoId ? 'create' : 'checkmark'"></ion-icon>
+              <span>{{ guardandoMotel ? 'Guardando...' : (motelEditandoId ? 'Actualizar Motel' : 'Guardar') }}</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <div class="custom-alert-overlay" *ngIf="alertaActiva" (click)="cerrarAlertaCustom()">
+    <div class="custom-alert-card" (click)="$event.stopPropagation()" [ngClass]="'alerta-' + alertaActiva.tipo">
+      
+      <div class="alerta-icono-wrap">
+        <div class="alerta-icono-bg">
+          <ion-icon [name]="getAlertaIcono(alertaActiva.tipo)"></ion-icon>
+        </div>
+      </div>
+
+      <div class="alerta-contenido">
+        <h3 class="alerta-titulo">{{ alertaActiva.titulo }}</h3>
+        <p class="alerta-subtitulo" *ngIf="alertaActiva.subtitulo">{{ alertaActiva.subtitulo }}</p>
+        <p class="alerta-mensaje">{{ alertaActiva.mensaje }}</p>
+      </div>
+
+      <div class="alerta-acciones">
+        <button 
+          *ngIf="alertaActiva.mostrarCancelar" 
+          type="button" 
+          class="btn-alerta-cancelar" 
+          (click)="cancelarAlertaCustom()">
+          {{ alertaActiva.textoCancelar || 'Cancelar' }}
+        </button>
+        <button 
+          type="button" 
+          class="btn-alerta-confirmar" 
+          [ngClass]="'btn-' + alertaActiva.tipo" 
+          (click)="confirmarAlertaCustom()">
+          <span>{{ alertaActiva.textoBoton || 'Aceptar' }}</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
 
 </ion-content>

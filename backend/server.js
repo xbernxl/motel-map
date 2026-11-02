@@ -8,10 +8,11 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors({
   origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 app.get('/api/health', async (req, res) => {
   try {
@@ -190,6 +191,69 @@ app.get('/api/moteles', async (req, res) => {
   }
 });
 
+app.post('/api/moteles', async (req, res) => {
+  try {
+    const { nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo } = req.body;
+    if (!nombre || !direccion) {
+      return res.status(400).json({ success: false, message: 'El nombre y la dirección son obligatorios.' });
+    }
+    const nuevoMotel = await db.createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo });
+    return res.status(201).json({ success: true, message: 'Motel registrado exitosamente.', data: nuevoMotel });
+  } catch (error) {
+    console.error('[CREATE MOTEL ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+const handleToggleMotel = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const motel = await db.toggleMotelActivo(id);
+    if (!motel) {
+      return res.status(404).json({ success: false, message: 'Motel no encontrado.' });
+    }
+    return res.json({
+      success: true,
+      message: `Motel ${motel.activo ? 'activado' : 'desactivado'} exitosamente.`,
+      data: motel
+    });
+  } catch (error) {
+    console.error('[TOGGLE MOTEL ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+app.patch('/api/moteles/:id/toggle', handleToggleMotel);
+app.put('/api/moteles/:id/toggle', handleToggleMotel);
+
+app.put('/api/moteles/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const motel = await db.updateMotel(id, req.body);
+    if (!motel) {
+      return res.status(404).json({ success: false, message: 'Motel no encontrado.' });
+    }
+    return res.json({ success: true, message: 'Motel actualizado exitosamente.', data: motel });
+  } catch (error) {
+    console.error('[UPDATE MOTEL ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/moteles/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await db.deleteMotel(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Motel no encontrado.' });
+    }
+    return res.json({ success: true, message: 'Motel eliminado exitosamente.', data: deleted });
+  } catch (error) {
+    console.error('[DELETE MOTEL ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 app.post('/api/reservas', async (req, res) => {
   try {
     const { motel_id, usuario_id, fecha, hora } = req.body;
@@ -227,6 +291,34 @@ app.get('/api/reservas', async (req, res) => {
     return res.json({ success: true, data: reservas });
   } catch (error) {
     console.error('[GET TODAS RESERVAS ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/reservas/:id/cancelar', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const reserva = await db.cancelReserva(id);
+    if (!reserva) {
+      return res.status(404).json({ success: false, message: 'Reserva no encontrada.' });
+    }
+    return res.json({ success: true, message: 'Reserva cancelada exitosamente.', data: reserva });
+  } catch (error) {
+    console.error('[CANCEL RESERVA ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/reservas/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await db.deleteReserva(id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Reserva no encontrada.' });
+    }
+    return res.json({ success: true, message: 'Reserva eliminada exitosamente.', data: deleted });
+  } catch (error) {
+    console.error('[DELETE RESERVA ERROR]', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

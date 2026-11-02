@@ -8,4 +8,5 @@ export interface Motel {
   estrellas?: string;
   lat?: number;
   lon?: number;
+  activo?: boolean;
 }

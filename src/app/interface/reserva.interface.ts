@@ -7,6 +7,7 @@ export interface Reserva {
   fecha: string;
   hora: string;
   precio: string;
+  estado?: 'Confirmada' | 'Cancelada' | string;
   imagen?: string;
   creado_en?: string;
 }
