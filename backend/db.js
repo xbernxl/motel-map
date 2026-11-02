@@ -1,7 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA_FILE = path.resolve(__dirname, 'data.json');
+const SEED_FILE = path.resolve(__dirname, 'data.json');
+const DATA_FILE = process.env.VERCEL
+  ? path.resolve('/tmp', 'data.json')
+  : SEED_FILE;
 
 const INITIAL_DATA = {
   usuarios: [
@@ -18,8 +21,17 @@ const INITIAL_DATA = {
 function loadData() {
   try {
     if (!fs.existsSync(DATA_FILE)) {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_DATA, null, 2), 'utf-8');
-      return JSON.parse(JSON.stringify(INITIAL_DATA));
+      let initial = INITIAL_DATA;
+      if (fs.existsSync(SEED_FILE)) {
+        try {
+          const seedContent = fs.readFileSync(SEED_FILE, 'utf-8');
+          initial = JSON.parse(seedContent);
+        } catch (_) {}
+      }
+      try {
+        fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(initial));
     }
     const content = fs.readFileSync(DATA_FILE, 'utf-8');
     return JSON.parse(content);
