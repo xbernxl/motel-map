@@ -222,8 +222,8 @@ ion-popover.user-popover-custom {
 }
 
 .header-section {
-  text-align: center;
-  margin-bottom: 32px;
+  text-align: left;
+  margin-bottom: 28px;
 
   .page-title {
     font-size: 2rem;
@@ -231,12 +231,14 @@ ion-popover.user-popover-custom {
     color: #000000;
     margin: 0 0 8px 0;
     letter-spacing: -0.5px;
+    text-align: left;
   }
 
   .page-subtitle {
     font-size: 1rem;
     color: #64748b;
     margin: 0;
+    text-align: left;
   }
 }
 
@@ -1081,6 +1083,21 @@ ion-modal.custom-detail-modal {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
+    text-align: left;
+    margin-bottom: 24px;
+
+    .header-info {
+      text-align: left;
+    }
+
+    .page-title {
+      text-align: left;
+      margin: 0 0 6px 0;
+    }
+
+    .page-subtitle {
+      text-align: left;
+    }
   }
 
   .btn-nuevo-motel {

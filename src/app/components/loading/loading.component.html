@@ -1,28 +1,20 @@
 <div class="loading-overlay" *ngIf="loadingService.visible()" aria-live="assertive" role="alertdialog">
   <div class="loading-card" (click)="$event.stopPropagation()">
     
-        <div class="svg-loader-wrap">
-            <div class="loader-halo"></div>
-
-            <svg class="loader-ring" viewBox="0 0 120 120">
-        <circle class="ring-track" cx="60" cy="60" r="54" />
-        <circle class="ring-spinner" cx="60" cy="60" r="54" />
+    <div class="spinner-wrap">
+      <svg class="spinner-svg" viewBox="0 0 50 50" aria-hidden="true">
+        <circle class="spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
+        <circle class="spinner-arc" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
       </svg>
-
-            <div class="logo-box">
-        <img src="assets/icon/favicon.svg" alt="Motel Map" class="loading-logo-svg" />
-      </div>
     </div>
 
-        <div class="loading-header">
+    <div class="loading-text-wrap">
       <h3 class="loading-title">
         Cargando<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
       </h3>
-      <p class="loading-msg">{{ loadingService.mensaje() }}</p>
-    </div>
-
-        <div class="loading-progress-bar">
-      <div class="loading-shimmer-thumb"></div>
+      <p class="loading-msg" *ngIf="loadingService.mensaje() && loadingService.mensaje() !== 'Cargando...' && loadingService.mensaje() !== 'Cargando'">
+        {{ loadingService.mensaje() }}
+      </p>
     </div>
 
   </div>

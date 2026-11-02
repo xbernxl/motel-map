@@ -15,17 +15,18 @@
 }
 
 .loading-card {
-  width: 100%;
-  max-width: 380px;
+  width: auto;
+  min-width: 200px;
+  max-width: 320px;
   background: #ffffff;
-  border-radius: 28px;
-  padding: 36px 28px 30px;
+  border-radius: 24px;
+  padding: 32px 28px 26px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  animation: cardScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  animation: cardScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   position: relative;
   overflow: hidden;
 
@@ -40,123 +41,73 @@
   }
 }
 
-.svg-loader-wrap {
-  position: relative;
-  width: 120px;
-  height: 120px;
+.spinner-wrap {
+  width: 58px;
+  height: 58px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
+}
 
-  .loader-halo {
-    position: absolute;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(244, 63, 94, 0.25) 0%, rgba(244, 63, 94, 0) 70%);
-    animation: haloPulse 2s ease-in-out infinite;
+.spinner-svg {
+  width: 52px;
+  height: 52px;
+  animation: rotateSpinner 1.4s linear infinite;
+
+  .spinner-track {
+    stroke: rgba(244, 63, 94, 0.15);
   }
 
-  .loader-ring {
-    position: absolute;
-    width: 120px;
-    height: 120px;
-    transform: rotate(-90deg);
-
-    .ring-track {
-      fill: none;
-      stroke: #f1f5f9;
-      stroke-width: 4;
-    }
-
-    .ring-spinner {
-      fill: none;
-      stroke: #f43f5e;
-      stroke-width: 4;
-      stroke-linecap: round;
-      stroke-dasharray: 340;
-      stroke-dashoffset: 240;
-      animation: rotateRing 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      transform-origin: center;
-    }
-  }
-
-  .logo-box {
-    position: relative;
-    z-index: 2;
-    width: 76px;
-    height: 76px;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 10px 25px rgba(244, 63, 94, 0.3);
-    animation: floatLogo 2.5s ease-in-out infinite alternate;
-
-    .loading-logo-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-    }
+  .spinner-arc {
+    stroke: #f43f5e;
+    stroke-linecap: round;
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+    animation: dashSpinner 1.4s ease-in-out infinite;
   }
 }
 
-.loading-header {
-  width: 100%;
-  margin-bottom: 20px;
+.loading-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 
-  .loading-title {
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #0f172a;
-    margin: 0 0 8px;
-    letter-spacing: -0.3px;
+.loading-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  .loading-dots {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    margin-left: 2px;
+    span {
+      opacity: 0;
+      animation: dotPulse 1.4s infinite ease-in-out;
 
-    .loading-dots {
-      display: inline-flex;
-      span {
-        opacity: 0;
-        animation: dotPulse 1.4s infinite ease-in-out;
-
-        &:nth-child(1) { animation-delay: 0s; }
-        &:nth-child(2) { animation-delay: 0.2s; }
-        &:nth-child(3) { animation-delay: 0.4s; }
-      }
+      &:nth-child(1) { animation-delay: 0s; }
+      &:nth-child(2) { animation-delay: 0.2s; }
+      &:nth-child(3) { animation-delay: 0.4s; }
     }
   }
-
-  .loading-msg {
-    font-size: 0.94rem;
-    color: #64748b;
-    line-height: 1.5;
-    margin: 0;
-    font-weight: 500;
-  }
 }
 
-.loading-progress-bar {
-  width: 100%;
-  height: 5px;
-  background: #f1f5f9;
-  border-radius: 9999px;
-  overflow: hidden;
-  position: relative;
-
-  .loading-shimmer-thumb {
-    position: absolute;
-    top: 0;
-    left: -40%;
-    width: 40%;
-    height: 100%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #f43f5e, #be123c, #fb7185);
-    animation: shimmerMove 1.4s infinite ease-in-out;
-  }
+.loading-msg {
+  font-size: 0.88rem;
+  color: #64748b;
+  line-height: 1.45;
+  margin: 0;
+  font-weight: 500;
+  max-width: 260px;
+  text-align: center;
 }
-
 
 @keyframes overlayFadeIn {
   from { opacity: 0; }
@@ -166,7 +117,7 @@
 @keyframes cardScaleIn {
   from {
     opacity: 0;
-    transform: scale(0.88) translateY(14px);
+    transform: scale(0.9) translateY(10px);
   }
   to {
     opacity: 1;
@@ -174,57 +125,28 @@
   }
 }
 
-@keyframes rotateRing {
-  0% {
-    transform: rotate(0deg);
-    stroke-dashoffset: 320;
-  }
-  50% {
-    transform: rotate(180deg);
-    stroke-dashoffset: 140;
-  }
+@keyframes rotateSpinner {
   100% {
     transform: rotate(360deg);
-    stroke-dashoffset: 320;
   }
 }
 
-@keyframes floatLogo {
+@keyframes dashSpinner {
   0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes haloPulse {
-  0%, 100% {
-    transform: scale(0.9);
-    opacity: 0.4;
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
   }
   50% {
-    transform: scale(1.15);
-    opacity: 0.8;
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -125;
   }
 }
 
 @keyframes dotPulse {
   0%, 100% { opacity: 0.2; }
   50% { opacity: 1; }
-}
-
-@keyframes shimmerMove {
-  0% {
-    left: -40%;
-    width: 30%;
-  }
-  50% {
-    left: 35%;
-    width: 45%;
-  }
-  100% {
-    left: 100%;
-    width: 30%;
-  }
 }
