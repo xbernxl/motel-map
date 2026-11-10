@@ -477,7 +477,7 @@ export class HomePage implements OnInit {
     // Permitir tocar en el mapa para fijar la ubicación manualmente (ideal si no hay GPS o falla el permiso)
     this.mapaOsm.on('click', (e: any) => {
       if (e?.latlng) {
-        this.establecerUbicacionUsuario(e.latlng.lat, e.latlng.lng, 35, '📍 Ubicación seleccionada en el mapa', false);
+        this.establecerUbicacionUsuario(e.latlng.lat, e.latlng.lng, 35, false);
       }
     });
 
@@ -486,7 +486,7 @@ export class HomePage implements OnInit {
     setTimeout(() => this.mapaOsm?.invalidateSize(), 200);
   }
 
-  establecerUbicacionUsuario(lat: number, lon: number, precision = 40, texto = '📍 Mi Ubicación', centrar = true) {
+  establecerUbicacionUsuario(lat: number, lon: number, precision = 40, centrar = true) {
     if (!this.mapaOsm) return;
 
     if (centrar) {
@@ -519,9 +519,7 @@ export class HomePage implements OnInit {
     });
 
     this.userMarker = L.marker([lat, lon], { icon: userIcon })
-      .addTo(this.mapaOsm)
-      .bindPopup(`<b>${texto}</b>`)
-      .openPopup();
+      .addTo(this.mapaOsm);
   }
 
   buscarMiUbicacion(mostrarAlertaSiFalla = true) {
@@ -566,7 +564,7 @@ export class HomePage implements OnInit {
         const lon = pos.coords.longitude;
         const precision = Math.max(pos.coords.accuracy || 50, 40);
 
-        this.establecerUbicacionUsuario(lat, lon, precision, '📍 Tu ubicación actual', true);
+        this.establecerUbicacionUsuario(lat, lon, precision, true);
         this.cdr.markForCheck();
       },
       (error) => {
