@@ -104,16 +104,9 @@
         >
           <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
           <span *ngIf="cargando">Iniciando sesión...</span>
-          <span *ngIf="!cargando">Iniciar Sesión</span>
+          <span *ngIf="!cargando">Ingresar</span>
           <ion-icon *ngIf="!cargando" name="log-in"></ion-icon>
         </button>
-
-        <div class="switch-mode-box">
-          <span class="switch-text">¿No tienes una cuenta?</span>
-          <button type="button" class="btn-switch-link" (click)="cambiarModo('registro')">
-            Regístrate aquí
-          </button>
-        </div>
       </form>
 
       <form *ngIf="modo === 'registro'" [formGroup]="registroForm" (ngSubmit)="registrarse()" class="login-form">
@@ -215,13 +208,6 @@
           <span *ngIf="!cargando">Crear Cuenta</span>
           <ion-icon *ngIf="!cargando" name="person-add"></ion-icon>
         </button>
-
-        <div class="switch-mode-box">
-          <span class="switch-text">¿Ya tienes una cuenta?</span>
-          <button type="button" class="btn-switch-link" (click)="cambiarModo('login')">
-            Inicia sesión aquí
-          </button>
-        </div>
       </form>
 
       <div class="login-footer">
