@@ -50,7 +50,10 @@ import {
   funnel,
   swapVerticalOutline,
   arrowUp,
-  arrowDown
+  arrowDown,
+  locateOutline,
+  locate,
+  syncOutline
 } from 'ionicons/icons';
 
 export interface CustomAlertConfig {
@@ -127,6 +130,9 @@ export class HomePage implements OnInit {
   listaReservas: Reserva[] = [];
   cargandoReservas = false;
   private mapaOsm: L.Map | null = null;
+  private userMarker: L.Marker | null = null;
+  private userCircle: L.Circle | null = null;
+  buscandoUbicacion = false;
   guardandoReserva = false;
 
   modal = false;
@@ -219,7 +225,10 @@ export class HomePage implements OnInit {
       funnel,
       swapVerticalOutline,
       arrowUp,
-      arrowDown
+      arrowDown,
+      locateOutline,
+      locate,
+      syncOutline
     });
   }
 
@@ -447,6 +456,8 @@ export class HomePage implements OnInit {
 
   iniciarMapaCerca() {
     this.mapaOsm?.remove();
+    this.userMarker = null;
+    this.userCircle = null;
     const container = document.getElementById('mapa-osm');
     if (!container) return;
 
@@ -463,11 +474,128 @@ export class HomePage implements OnInit {
       }
     });
 
-    navigator.geolocation?.getCurrentPosition(pos => {
-      this.mapaOsm?.setView([pos.coords.latitude, pos.coords.longitude], 14);
+    // Permitir tocar en el mapa para fijar la ubicación manualmente (ideal si no hay GPS o falla el permiso)
+    this.mapaOsm.on('click', (e: any) => {
+      if (e?.latlng) {
+        this.establecerUbicacionUsuario(e.latlng.lat, e.latlng.lng, 35, '📍 Ubicación seleccionada en el mapa', false);
+      }
     });
 
+    this.buscarMiUbicacion(false);
+
     setTimeout(() => this.mapaOsm?.invalidateSize(), 200);
+  }
+
+  establecerUbicacionUsuario(lat: number, lon: number, precision = 40, texto = '📍 Mi Ubicación', centrar = true) {
+    if (!this.mapaOsm) return;
+
+    if (centrar) {
+      this.mapaOsm.setView([lat, lon], 15);
+    }
+
+    if (this.userMarker) {
+      this.mapaOsm.removeLayer(this.userMarker);
+    }
+    if (this.userCircle) {
+      this.mapaOsm.removeLayer(this.userCircle);
+    }
+
+    this.userCircle = L.circle([lat, lon], {
+      radius: precision,
+      color: '#2563eb',
+      fillColor: '#3b82f6',
+      fillOpacity: 0.15,
+      weight: 1.5
+    }).addTo(this.mapaOsm);
+
+    const userIcon = L.divIcon({
+      className: 'marcador-usuario-pin',
+      html: `
+        <div class="user-location-pulse"></div>
+        <div class="user-location-dot"></div>
+      `,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+
+    this.userMarker = L.marker([lat, lon], { icon: userIcon })
+      .addTo(this.mapaOsm)
+      .bindPopup(`<b>${texto}</b>`)
+      .openPopup();
+  }
+
+  buscarMiUbicacion(mostrarAlertaSiFalla = true) {
+    if (!navigator.geolocation) {
+      if (mostrarAlertaSiFalla) {
+        this.mostrarAlerta({
+          tipo: 'warning',
+          titulo: 'Geolocalización no disponible',
+          mensaje: 'Tu dispositivo o navegador no soporta geolocalización. Puedes pulsar directamente en el mapa para marcar tu ubicación.',
+          textoBoton: 'Entendido'
+        });
+      }
+      return;
+    }
+
+    // Comprobar si el navegador bloquea el GPS por no ser HTTPS en redes móviles
+    const esInseguroRemoto = typeof window !== 'undefined' &&
+      !window.isSecureContext &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1';
+
+    if (esInseguroRemoto) {
+      if (mostrarAlertaSiFalla) {
+        this.mostrarAlerta({
+          tipo: 'warning',
+          titulo: 'HTTPS requerido en móvil',
+          subtitulo: 'Restricción de seguridad del navegador',
+          mensaje: 'Los navegadores móviles bloquean el GPS en conexiones http:// sin SSL. Puedes tocar cualquier punto del mapa para ubicarte manualmente, o iniciar el servidor con HTTPS.',
+          textoBoton: 'Entendido'
+        });
+      }
+      return;
+    }
+
+    this.buscandoUbicacion = true;
+    this.cdr.markForCheck();
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.buscandoUbicacion = false;
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const precision = Math.max(pos.coords.accuracy || 50, 40);
+
+        this.establecerUbicacionUsuario(lat, lon, precision, '📍 Tu ubicación actual', true);
+        this.cdr.markForCheck();
+      },
+      (error) => {
+        this.buscandoUbicacion = false;
+        this.cdr.markForCheck();
+        if (!mostrarAlertaSiFalla) return;
+
+        let mensaje = 'No fue posible obtener tu ubicación en este momento.';
+        if (error.code === error.PERMISSION_DENIED) {
+          mensaje = 'El navegador tiene la ubicación bloqueada para este sitio. Toca el ícono de candado/ajustes a la izquierda de la barra de direcciones (URL) y cambia el permiso de "Ubicación" a "Permitir". También puedes tocar directamente en el mapa para indicar tu posición.';
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          mensaje = 'La señal de GPS o red no está disponible actualmente. Puedes tocar en el mapa para marcar tu ubicación.';
+        } else if (error.code === error.TIMEOUT) {
+          mensaje = 'Tiempo de espera agotado al consultar tu ubicación. Puedes reintentar o tocar en el mapa.';
+        }
+
+        this.mostrarAlerta({
+          tipo: 'error',
+          titulo: 'Permiso de Ubicación',
+          mensaje,
+          textoBoton: 'Entendido'
+        });
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 15000,
+        maximumAge: 30000
+      }
+    );
   }
 
   ver(m: Motel) {

@@ -10,11 +10,8 @@
 
     <div class="loading-text-wrap">
       <h3 class="loading-title">
-        Cargando<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+        Cargando...
       </h3>
-      <p class="loading-msg" *ngIf="loadingService.mensaje() && loadingService.mensaje() !== 'Cargando...' && loadingService.mensaje() !== 'Cargando'">
-        {{ loadingService.mensaje() }}
-      </p>
     </div>
 
   </div>

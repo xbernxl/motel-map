@@ -103,13 +103,18 @@
     </div>
 
     <div *ngIf="seccionActual === 'cerca'" class="seccion-mapa-cerca">
-      <div class="header-section">
-        <h1 class="page-title">Cerca de Mí</h1>
-        <p class="page-subtitle">Explora moteles cercanos en tiempo real</p>
+      <div class="header-section header-cerca">
+        <div class="header-info">
+          <h1 class="page-title">Cerca de Mí</h1>
+          <p class="page-subtitle">Explora moteles cercanos en tiempo real</p>
+        </div>
       </div>
 
       <div class="mapa-wrapper">
         <div id="mapa-osm" class="mapa-canvas"></div>
+        <button class="btn-float-gps" (click)="buscarMiUbicacion()" [disabled]="buscandoUbicacion" title="Buscar mi ubicación">
+          <ion-icon name="locate-outline" [class.girando]="buscandoUbicacion"></ion-icon>
+        </button>
       </div>
     </div>
 
