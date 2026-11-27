@@ -17,6 +17,7 @@ export interface UserSession {
 })
 export class AuthService {
   private readonly STORAGE_KEY = 'motel_map_session';
+  private readonly TOKEN_KEY = 'motel_map_token';
   private router = inject(Router);
   private http = inject(HttpClient);
 
@@ -64,14 +65,15 @@ export class AuthService {
 
     try {
       const res = await firstValueFrom(
-        this.http.post<{ success: boolean; message?: string; user?: UserSession; field?: 'user' | 'password' | 'both' }>(
+        this.http.post<{ success: boolean; message?: string; token?: string; user?: UserSession; field?: 'user' | 'password' | 'both' }>(
           `${environment.apiUrl}/auth/login`,
           { username: trimmedUser, password: trimmedPass }
         )
       );
 
-      if (res.success && res.user) {
+      if (res.success && res.user && res.token) {
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(res.user));
+        localStorage.setItem(this.TOKEN_KEY, res.token);
         return { success: true };
       }
 
@@ -120,11 +122,20 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.STORAGE_KEY);
+    localStorage.removeItem(this.TOKEN_KEY);
     this.router.navigate(['/login']);
   }
 
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
   isAuthenticated(): boolean {
-    return !!localStorage.getItem(this.STORAGE_KEY);
+    return !!localStorage.getItem(this.STORAGE_KEY) && !!localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  isAdmin(): boolean {
+    return this.getCurrentUser()?.role === 'admin';
   }
 
   getCurrentUser(): UserSession | null {

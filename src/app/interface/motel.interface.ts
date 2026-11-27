@@ -9,4 +9,6 @@ export interface Motel {
   lat?: number;
   lon?: number;
   activo?: boolean;
+  distanciaKm?: number;
+  amenidades?: string[];
 }

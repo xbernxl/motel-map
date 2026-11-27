@@ -1,18 +1,18 @@
-<div class="loading-overlay" *ngIf="loadingService.visible()" aria-live="assertive" role="alertdialog">
-  <div class="loading-card" (click)="$event.stopPropagation()">
-    
-    <div class="spinner-wrap">
-      <svg class="spinner-svg" viewBox="0 0 50 50" aria-hidden="true">
-        <circle class="spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
-        <circle class="spinner-arc" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
-      </svg>
-    </div>
+@if (loadingService.visible()) {
+  <div class="loading-overlay" aria-live="assertive" role="alertdialog">
+    <div class="loading-card" (click)="$event.stopPropagation()">
+      <div class="spinner-wrap">
+        <svg class="spinner-svg" viewBox="0 0 50 50" aria-hidden="true">
+          <circle class="spinner-track" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
+          <circle class="spinner-arc" cx="25" cy="25" r="20" fill="none" stroke-width="4.5" />
+        </svg>
+      </div>
 
-    <div class="loading-text-wrap">
-      <h3 class="loading-title">
-        Cargando...
-      </h3>
+      <div class="loading-text-wrap">
+        <h3 class="loading-title">
+          Cargando...
+        </h3>
+      </div>
     </div>
-
   </div>
-</div>
+}

@@ -7,7 +7,10 @@ export interface Reserva {
   fecha: string;
   hora: string;
   precio: string;
-  estado?: 'Confirmada' | 'Cancelada' | string;
+  plan?: string;
+  estado?: 'Confirmada' | 'Cancelada' | 'Check-in' | string;
+  codigo_qr?: string;
+  resena_enviada?: boolean;
   imagen?: string;
   creado_en?: string;
 }

@@ -1,7 +1,37 @@
 <ion-card class="motel-card">
-  <div class="image-wrapper" *ngIf="motel.imagen">
-    <img [src]="motel.imagen" [alt]="motel.nombre" class="motel-img" loading="lazy" />
-  </div>
+  @if (motel.imagen) {
+    <div class="image-wrapper">
+      <img [src]="motel.imagen" [alt]="motel.nombre" class="motel-img" loading="lazy" />
+      <div class="image-gradient"></div>
+      <div class="card-top-badges">
+        @if (motel.estrellas) {
+          <span class="badge-luxury badge-rating">
+            <ion-icon name="star"></ion-icon>
+            <span>{{ motel.estrellas }}</span>
+          </span>
+        }
+        @if (distanciaTexto) {
+          <span class="badge-luxury badge-distance">
+            <ion-icon name="navigate"></ion-icon>
+            <span>{{ distanciaTexto }}</span>
+          </span>
+        }
+      </div>
+      @if (motel.precio) {
+        <div class="card-price-pill">
+          <span>{{ motel.precio }}</span>
+        </div>
+      }
+      <button
+        type="button"
+        class="btn-card-fav"
+        [class.activo]="esFavorito"
+        (click)="onToggleFavorito($event)"
+        [attr.aria-label]="esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'">
+        <ion-icon [name]="esFavorito ? 'heart' : 'heart-outline'"></ion-icon>
+      </button>
+    </div>
+  }
 
   <ion-card-header>
     <ion-card-title class="motel-title">{{ motel.nombre }}</ion-card-title>
@@ -14,14 +44,21 @@
   <ion-card-content>
     <p class="motel-description">{{ motel.descripcion }}</p>
 
-    <div class="motel-price" *ngIf="motel.precio">
-      <span>{{ motel.precio }}</span>
-    </div>
+    @if (amenidadesVisibles.length > 0) {
+      <div class="amenidades-row">
+        @for (am of amenidadesVisibles; track am.id) {
+          <span class="amenidad-pill">
+            <ion-icon [name]="am.icon"></ion-icon>
+            <span>{{ am.label }}</span>
+          </span>
+        }
+      </div>
+    }
 
     <div class="actions-row">
       <ion-button fill="outline" class="btn-ver" (click)="ver()">
         <ion-icon slot="start" name="eye"></ion-icon>
-        <span>Ver detalle</span>
+        <span>Ver y Reservar</span>
       </ion-button>
     </div>
   </ion-card-content>

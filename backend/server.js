@@ -2,6 +2,12 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const db = require('./db');
+const {
+  verifyPassword,
+  signToken,
+  requireAuth,
+  requireAdmin
+} = require('./security');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -74,10 +80,9 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
-    const isPasswordValid = user.password === trimmedPass ||
-      (trimmedUser === 'admin' && trimmedPass === 'admin');
+    const { valid, needsRehash } = verifyPassword(trimmedPass, user.password);
 
-    if (!isPasswordValid) {
+    if (!valid) {
       return res.status(401).json({
         success: false,
         message: 'Contraseña incorrecta.',
@@ -85,14 +90,26 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
+    if (needsRehash) {
+      await db.updateUserPassword(user.id, trimmedPass);
+    }
+
+    const role = user.rol || 'cliente';
+    const token = signToken({
+      id: user.id,
+      username: user.username,
+      role
+    });
+
     return res.json({
       success: true,
       message: 'Inicio de sesión exitoso',
+      token,
       user: {
         id: user.id,
         username: user.username,
         name: user.nombre || user.username,
-        role: user.rol || 'cliente',
+        role,
         loginTime: new Date().toISOString()
       }
     });
@@ -158,22 +175,23 @@ app.post('/api/auth/register', async (req, res) => {
   }
 });
 
-app.post('/api/auth/change-password', async (req, res) => {
+app.post('/api/auth/change-password', requireAuth, async (req, res) => {
   try {
     const { userId, newPassword } = req.body;
     const trimmedPass = (newPassword || '').trim();
+    const targetUserId = userId ? Number(userId) : Number(req.user.id);
 
-    if (!userId) {
-      return res.status(400).json({ success: false, message: 'ID de usuario no proporcionado.' });
+    if (targetUserId !== Number(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para cambiar la contraseña de otro usuario.' });
     }
     if (!trimmedPass) {
       return res.status(400).json({ success: false, message: 'Por favor ingresa la nueva contraseña.' });
     }
-    if (trimmedPass.length < 4) {
-      return res.status(400).json({ success: false, message: 'La contraseña debe tener al menos 4 caracteres.' });
+    if (trimmedPass.length < 6) {
+      return res.status(400).json({ success: false, message: 'La contraseña debe tener al menos 6 caracteres.' });
     }
 
-    await db.updateUserPassword(userId, trimmedPass);
+    await db.updateUserPassword(targetUserId, trimmedPass);
 
     return res.json({
       success: true,
@@ -198,13 +216,13 @@ app.get('/api/moteles', async (req, res) => {
   }
 });
 
-app.post('/api/moteles', async (req, res) => {
+app.post('/api/moteles', requireAuth, requireAdmin, async (req, res) => {
   try {
-    const { nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo } = req.body;
+    const { nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo, amenidades } = req.body;
     if (!nombre || !direccion) {
       return res.status(400).json({ success: false, message: 'El nombre y la dirección son obligatorios.' });
     }
-    const nuevoMotel = await db.createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo });
+    const nuevoMotel = await db.createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo, amenidades });
     return res.status(201).json({ success: true, message: 'Motel registrado exitosamente.', data: nuevoMotel });
   } catch (error) {
     console.error('[CREATE MOTEL ERROR]', error);
@@ -230,10 +248,10 @@ const handleToggleMotel = async (req, res) => {
   }
 };
 
-app.patch('/api/moteles/:id/toggle', handleToggleMotel);
-app.put('/api/moteles/:id/toggle', handleToggleMotel);
+app.patch('/api/moteles/:id/toggle', requireAuth, requireAdmin, handleToggleMotel);
+app.put('/api/moteles/:id/toggle', requireAuth, requireAdmin, handleToggleMotel);
 
-app.put('/api/moteles/:id', async (req, res) => {
+app.put('/api/moteles/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const motel = await db.updateMotel(id, req.body);
@@ -247,7 +265,7 @@ app.put('/api/moteles/:id', async (req, res) => {
   }
 });
 
-app.delete('/api/moteles/:id', async (req, res) => {
+app.delete('/api/moteles/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const deleted = await db.deleteMotel(id);
@@ -261,19 +279,22 @@ app.delete('/api/moteles/:id', async (req, res) => {
   }
 });
 
-app.post('/api/reservas', async (req, res) => {
+app.post('/api/reservas', requireAuth, async (req, res) => {
   try {
-    const { motel_id, usuario_id, fecha, hora } = req.body;
-    if (!motel_id || !usuario_id || !fecha || !hora) {
+    const { motel_id, fecha, hora, plan, precio } = req.body;
+    const usuario_id = req.user.id;
+    if (!motel_id || !fecha || !hora) {
       return res.status(400).json({ success: false, message: 'Faltan datos obligatorios para la reserva.' });
     }
 
-    const result = await db.createReserva({ motel_id, usuario_id, fecha, hora });
+    const result = await db.createReserva({ motel_id, usuario_id, fecha, hora, plan, precio });
 
     return res.status(201).json({
       success: true,
       message: 'Reserva guardada exitosamente en la base de datos.',
-      reservaId: result.insertId
+      reservaId: result.insertId,
+      codigo_qr: result.codigo_qr,
+      data: result.reserva
     });
   } catch (error) {
     console.error('[RESERVA ERROR]', error);
@@ -281,9 +302,36 @@ app.post('/api/reservas', async (req, res) => {
   }
 });
 
-app.get('/api/reservas/:usuario_id', async (req, res) => {
+app.post('/api/reservas/validar', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const { codigo } = req.body;
+    if (!codigo || !String(codigo).trim()) {
+      return res.status(400).json({ success: false, message: 'Ingresa el código QR de la reserva.' });
+    }
+    const result = await db.validarReservaPorCodigo(codigo);
+    if (!result.found) {
+      return res.status(404).json({ success: false, message: 'No se encontró ninguna reserva con ese código.' });
+    }
+    if (!result.valid) {
+      return res.status(409).json({ success: false, message: result.reason, data: result.reserva });
+    }
+    return res.json({
+      success: true,
+      message: 'Pase QR válido. Check-in confirmado.',
+      data: result.reserva
+    });
+  } catch (error) {
+    console.error('[VALIDAR QR ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.get('/api/reservas/:usuario_id', requireAuth, async (req, res) => {
   try {
     const { usuario_id } = req.params;
+    if (Number(usuario_id) !== Number(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para ver las reservas de otro usuario.' });
+    }
     const reservas = await db.getReservasByUser(usuario_id);
     return res.json({ success: true, data: reservas });
   } catch (error) {
@@ -292,7 +340,7 @@ app.get('/api/reservas/:usuario_id', async (req, res) => {
   }
 });
 
-app.get('/api/reservas', async (req, res) => {
+app.get('/api/reservas', requireAuth, requireAdmin, async (req, res) => {
   try {
     const reservas = await db.getAllReservas();
     return res.json({ success: true, data: reservas });
@@ -302,13 +350,17 @@ app.get('/api/reservas', async (req, res) => {
   }
 });
 
-app.put('/api/reservas/:id/cancelar', async (req, res) => {
+app.put('/api/reservas/:id/cancelar', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const reserva = await db.cancelReserva(id);
-    if (!reserva) {
+    const existente = await db.getReservaById(id);
+    if (!existente) {
       return res.status(404).json({ success: false, message: 'Reserva no encontrada.' });
     }
+    if (Number(existente.usuario_id) !== Number(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para cancelar esta reserva.' });
+    }
+    const reserva = await db.cancelReserva(id);
     return res.json({ success: true, message: 'Reserva cancelada exitosamente.', data: reserva });
   } catch (error) {
     console.error('[CANCEL RESERVA ERROR]', error);
@@ -316,16 +368,54 @@ app.put('/api/reservas/:id/cancelar', async (req, res) => {
   }
 });
 
-app.delete('/api/reservas/:id', async (req, res) => {
+app.delete('/api/reservas/:id', requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
-    const deleted = await db.deleteReserva(id);
-    if (!deleted) {
+    const existente = await db.getReservaById(id);
+    if (!existente) {
       return res.status(404).json({ success: false, message: 'Reserva no encontrada.' });
     }
+    if (Number(existente.usuario_id) !== Number(req.user.id) && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'No tienes permiso para eliminar esta reserva.' });
+    }
+    const deleted = await db.deleteReserva(id);
     return res.json({ success: true, message: 'Reserva eliminada exitosamente.', data: deleted });
   } catch (error) {
     console.error('[DELETE RESERVA ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.get('/api/moteles/:id/resenas', async (req, res) => {
+  try {
+    const resenas = await db.getResenasByMotel(req.params.id);
+    return res.json({ success: true, data: resenas });
+  } catch (error) {
+    console.error('[GET RESENAS ERROR]', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/reservas/:id/resena', requireAuth, async (req, res) => {
+  try {
+    const { estrellas, comentario } = req.body;
+    const result = await db.createResena({
+      reserva_id: req.params.id,
+      usuario_id: req.user.id,
+      estrellas,
+      comentario
+    });
+    if (!result.ok) {
+      return res.status(result.status || 400).json({ success: false, message: result.message });
+    }
+    return res.status(201).json({
+      success: true,
+      message: '¡Gracias! Tu reseña anónima fue publicada.',
+      data: result.resena,
+      estrellas: result.estrellas
+    });
+  } catch (error) {
+    console.error('[CREATE RESENA ERROR]', error);
     return res.status(500).json({ success: false, message: error.message });
   }
 });

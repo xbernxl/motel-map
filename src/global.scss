@@ -11,32 +11,105 @@
 @import "@ionic/angular/css/flex-utils.css";
 @import '@ionic/angular/css/palettes/dark.system.css';
 
+:root {
+  --ion-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --luxury-bg: #09090d;
+  --luxury-surface: #12121a;
+  --luxury-card: #171722;
+  --luxury-border: rgba(255, 255, 255, 0.08);
+  --luxury-gold: #d4af37;
+  --luxury-gold-bright: #f5d061;
+  --luxury-rose: #e11d48;
+  --luxury-text: #f8fafc;
+  --luxury-muted: #94a3b8;
+}
+
+body {
+  font-family: var(--ion-font-family);
+  background: var(--luxury-bg);
+  color: var(--luxury-text);
+}
+
 /* Marcador animado para la ubicación del usuario en Leaflet */
 .marcador-usuario-pin {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
 
   .user-location-pulse {
     position: absolute;
-    width: 28px;
-    height: 28px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: rgba(37, 99, 235, 0.4);
-    animation: radarPulse 2s infinite ease-out;
+    background: rgba(56, 189, 248, 0.5);
+    animation: radarPulse 1.8s infinite ease-out;
   }
 
   .user-location-dot {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    background: #2563eb;
-    border: 2.5px solid #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    background: #38bdf8;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.95), 0 2px 8px rgba(0, 0, 0, 0.7);
     z-index: 2;
+  }
+}
+
+/* Pines de precio Dark Luxury en Leaflet */
+.motel-price-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.motel-price-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(18, 18, 26, 0.94);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  color: #f8fafc;
+  font-family: var(--ion-font-family);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+
+  .pin-price {
+    color: #f5d061;
+    font-weight: 800;
+  }
+
+  .pin-star {
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &:hover {
+    transform: translateY(-2px) scale(1.04);
+    border-color: #f5d061;
+  }
+
+  &.pin-activo {
+    background: linear-gradient(135deg, #d4af37, #b8891e);
+    border-color: #fff6d6;
+    color: #09090d;
+    transform: scale(1.1);
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.65);
+
+    .pin-price,
+    .pin-star {
+      color: #09090d;
+    }
   }
 }
 

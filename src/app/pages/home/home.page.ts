@@ -53,7 +53,24 @@ import {
   arrowDown,
   locateOutline,
   locate,
-  syncOutline
+  syncOutline,
+  locationOutline,
+  timeOutline,
+  compass,
+  water,
+  flame,
+  carSport,
+  bulb,
+  musicalNotes,
+  sparkles,
+  wifi,
+  qrCode,
+  copyOutline,
+  search,
+  camera,
+  shieldCheckmark,
+  heart,
+  heartOutline
 } from 'ionicons/icons';
 
 export interface CustomAlertConfig {
@@ -73,6 +90,8 @@ import { MotelService } from '../../services/motel.service';
 import { AuthService, UserSession } from '../../services/auth.service';
 import { LoadingService } from '../../services/loading.service';
 import { environment } from '../../../environments/environment';
+import { AMENIDADES_CATALOGO, AmenidadItem, getAmenidadMeta } from '../../constants/amenidades';
+import { generateQrSvgDataUrl } from '../../utils/qr.util';
 import * as L from 'leaflet';
 
 const defaultMarkerIcon = L.icon({
@@ -132,8 +151,50 @@ export class HomePage implements OnInit {
   private mapaOsm: L.Map | null = null;
   private userMarker: L.Marker | null = null;
   private userCircle: L.Circle | null = null;
+  private radiusCircle: L.Circle | null = null;
+  private motelMarkers = new Map<string | number, L.Marker>();
+  ubicacionUsuario: { lat: number; lon: number } | null = null;
+  radioKm = 0;
+  motelSeleccionadoMapa: Motel | null = null;
   buscandoUbicacion = false;
   guardandoReserva = false;
+
+  // Amenidades y Filtros Inicio
+  amenidadesCatalogo = AMENIDADES_CATALOGO;
+  amenidadFiltro = '';
+  busquedaInicio = '';
+  amenidadesSeleccionadas: string[] = ['parqueadero', '24h'];
+
+  // Ticket / Pase QR
+  modalQr = false;
+  reservaQrActiva: Reserva | null = null;
+  qrSvgUrl = '';
+  codigoCopiado = false;
+  codigoValidarQr = '';
+  validandoQr = false;
+  modalEscanerQr = false;
+  escanerError = '';
+  escanerSoportaDetector = true;
+  private qrStream: MediaStream | null = null;
+  private qrScanTimer: ReturnType<typeof setInterval> | null = null;
+
+  // Modo Discreto y Mini-mapa Admin
+  modoDiscreto = false;
+  private mapaPickerAdmin: L.Map | null = null;
+  private pickerMarkerAdmin: L.Marker | null = null;
+
+  // Favoritos y Plan de Estadía
+  favoritosIds: string[] = [];
+  soloFavoritos = false;
+  planSeleccionado: '3h' | '6h' | 'noche' = 'noche';
+
+  // Reseñas Verificadas
+  resenasMotelActual: { id: number; estrellas: number; comentario: string; creado_en: string }[] = [];
+  modalResena = false;
+  reservaResenaActiva: Reserva | null = null;
+  resenaEstrellas = 5;
+  resenaComentario = '';
+  enviandoResena = false;
 
   modal = false;
   modalNuevoMotel = false;
@@ -177,7 +238,7 @@ export class HomePage implements OnInit {
   });
 
   cambioClaveForm: FormGroup = this.fb.group({
-    nuevaClave: ['', [Validators.required, Validators.minLength(4)]],
+    nuevaClave: ['', [Validators.required, Validators.minLength(6)]],
     confirmarClave: ['', [Validators.required]]
   }, {
     validators: (control: AbstractControl): ValidationErrors | null => {
@@ -228,14 +289,356 @@ export class HomePage implements OnInit {
       arrowDown,
       locateOutline,
       locate,
-      syncOutline
+      syncOutline,
+      locationOutline,
+      timeOutline,
+      compass,
+      water,
+      flame,
+      carSport,
+      bulb,
+      musicalNotes,
+      sparkles,
+      wifi,
+      qrCode,
+      copyOutline,
+      search,
+      camera,
+      shieldCheckmark,
+      heart,
+      heartOutline
     });
+  }
+
+  private get favoritosStorageKey(): string {
+    return `motel_map_favs_${this.usuario?.id || 'guest'}`;
+  }
+
+  cargarFavoritos() {
+    try {
+      const raw = localStorage.getItem(this.favoritosStorageKey);
+      this.favoritosIds = raw ? JSON.parse(raw) : [];
+    } catch {
+      this.favoritosIds = [];
+    }
+  }
+
+  esFavorito(m: Motel): boolean {
+    return this.favoritosIds.includes(String(m.id));
+  }
+
+  toggleFavorito(m: Motel) {
+    const id = String(m.id);
+    if (this.favoritosIds.includes(id)) {
+      this.favoritosIds = this.favoritosIds.filter((x) => x !== id);
+    } else {
+      this.favoritosIds = [...this.favoritosIds, id];
+    }
+    try {
+      localStorage.setItem(this.favoritosStorageKey, JSON.stringify(this.favoritosIds));
+    } catch {}
+    this.cdr.markForCheck();
+  }
+
+  get planesDisponibles(): { id: '3h' | '6h' | 'noche'; label: string; precio: string }[] {
+    const baseStr = this.motel?.precio || '$45.000 / noche';
+    const baseNum = parseInt(baseStr.replace(/\D/g, ''), 10);
+    if (!baseNum) {
+      return [
+        { id: '3h', label: '3 Horas', precio: baseStr },
+        { id: '6h', label: '6 Horas', precio: baseStr },
+        { id: 'noche', label: 'Amanecida', precio: baseStr }
+      ];
+    }
+    const formatCOP = (n: number) => `$${(Math.round(n / 1000) * 1000).toLocaleString('es-CO')}`;
+    return [
+      { id: '3h', label: '3 Horas', precio: `${formatCOP(baseNum * 0.6)} / 3h` },
+      { id: '6h', label: '6 Horas', precio: `${formatCOP(baseNum * 0.8)} / 6h` },
+      { id: 'noche', label: 'Amanecida', precio: baseStr }
+    ];
+  }
+
+  get precioPlanActual(): string {
+    return this.planesDisponibles.find((p) => p.id === this.planSeleccionado)?.precio || this.motel?.precio || '';
+  }
+
+  toggleModoDiscreto() {
+    this.modoDiscreto = !this.modoDiscreto;
+    document.title = this.modoDiscreto ? 'Notas' : 'Motel Map';
+    this.cdr.markForCheck();
+  }
+
+  get reservasConfirmadasCount(): number {
+    return this.listaReservas.filter((r) => !r.estado || r.estado === 'Confirmada').length;
+  }
+
+  get reservasCheckinCount(): number {
+    return this.listaReservas.filter((r) => r.estado === 'Check-in').length;
+  }
+
+  get reservasCanceladasCount(): number {
+    return this.listaReservas.filter((r) => r.estado === 'Cancelada').length;
+  }
+
+  get motelesInicioFiltrados(): Motel[] {
+    const q = this.busquedaInicio.trim().toLowerCase();
+    return this.moteles.filter((m) => {
+      const coincideTexto =
+        !q ||
+        m.nombre.toLowerCase().includes(q) ||
+        m.direccion.toLowerCase().includes(q) ||
+        m.descripcion.toLowerCase().includes(q);
+      const coincideAmenidad =
+        !this.amenidadFiltro || (m.amenidades || []).includes(this.amenidadFiltro);
+      const coincideFav = !this.soloFavoritos || this.esFavorito(m);
+      return coincideTexto && coincideAmenidad && coincideFav;
+    });
+  }
+
+  getAmenidad(id: string): AmenidadItem {
+    return getAmenidadMeta(id);
+  }
+
+  seleccionarFiltroAmenidad(id: string) {
+    this.amenidadFiltro = this.amenidadFiltro === id ? '' : id;
+    this.cdr.markForCheck();
+  }
+
+  toggleAmenidadForm(id: string) {
+    if (this.amenidadesSeleccionadas.includes(id)) {
+      this.amenidadesSeleccionadas = this.amenidadesSeleccionadas.filter((x) => x !== id);
+    } else {
+      this.amenidadesSeleccionadas = [...this.amenidadesSeleccionadas, id];
+    }
+    this.cdr.markForCheck();
+  }
+
+  setLlegadaRapida(minutos: number) {
+    const target = new Date(Date.now() + minutos * 60000);
+    const fecha = target.toISOString().split('T')[0];
+    const hh = String(target.getHours()).padStart(2, '0');
+    const mm = String(target.getMinutes()).padStart(2, '0');
+    this.reservaForm.patchValue({ fecha, hora: `${hh}:${mm}` });
+    this.cdr.markForCheck();
+  }
+
+  abrirPaseQr(reserva: Reserva) {
+    this.reservaQrActiva = reserva;
+    const codigo = reserva.codigo_qr || `MM-${String(reserva.id).padStart(6, '0')}`;
+    this.qrSvgUrl = generateQrSvgDataUrl(codigo);
+    this.codigoCopiado = false;
+    this.modalQr = true;
+    this.cdr.markForCheck();
+  }
+
+  cerrarModalQr() {
+    this.modalQr = false;
+    this.cdr.markForCheck();
+  }
+
+  async copiarCodigoQr() {
+    const codigo = this.reservaQrActiva?.codigo_qr;
+    if (!codigo) return;
+    try {
+      await navigator.clipboard.writeText(codigo);
+      this.codigoCopiado = true;
+      this.cdr.markForCheck();
+      setTimeout(() => {
+        this.codigoCopiado = false;
+        this.cdr.markForCheck();
+      }, 2000);
+    } catch {}
+  }
+
+  async validarPaseQr() {
+    const codigo = this.codigoValidarQr.trim().toUpperCase();
+    if (!codigo || this.validandoQr) return;
+    this.validandoQr = true;
+    this.cdr.markForCheck();
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; message: string; data?: Reserva }>(
+          `${environment.apiUrl}/reservas/validar`,
+          { codigo }
+        )
+      );
+      this.validandoQr = false;
+      this.codigoValidarQr = '';
+      await this.cargarReservas();
+      this.cdr.markForCheck();
+      await this.mostrarAlerta({
+        tipo: 'success',
+        titulo: 'Check-in Confirmado',
+        subtitulo: res.data?.motel_nombre || codigo,
+        mensaje: `${res.message} (${res.data?.fecha || ''} ${res.data?.hora || ''})`,
+        textoBoton: 'Excelente'
+      });
+    } catch (err: any) {
+      this.validandoQr = false;
+      this.cdr.markForCheck();
+      await this.mostrarAlerta({
+        tipo: 'error',
+        titulo: 'Pase Inválido',
+        subtitulo: codigo,
+        mensaje: err?.error?.message || 'No se pudo validar el código QR.',
+        textoBoton: 'Entendido'
+      });
+    }
+  }
+
+  async abrirEscanerQr() {
+    this.escanerError = '';
+    this.escanerSoportaDetector = 'BarcodeDetector' in window;
+    this.modalEscanerQr = true;
+    this.cdr.markForCheck();
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.escanerError = 'Tu navegador o contexto actual no permite acceder a la cámara (requiere HTTPS o localhost).';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    try {
+      this.qrStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }
+      });
+
+      setTimeout(() => {
+        const video = document.getElementById('qr-video-preview') as HTMLVideoElement | null;
+        if (video && this.qrStream) {
+          video.srcObject = this.qrStream;
+          video.play().catch(() => {});
+          if (this.escanerSoportaDetector) {
+            this.iniciarDeteccionQr(video);
+          }
+        }
+      }, 150);
+    } catch {
+      this.escanerError = 'No se pudo abrir la cámara. Verifica los permisos del navegador.';
+      this.cdr.markForCheck();
+    }
+  }
+
+  private iniciarDeteccionQr(video: HTMLVideoElement) {
+    this.detenerLoopQr();
+    const DetectorCtor = (window as any).BarcodeDetector;
+    if (!DetectorCtor) return;
+    const detector = new DetectorCtor({ formats: ['qr_code'] });
+
+    this.qrScanTimer = setInterval(async () => {
+      if (!this.modalEscanerQr || video.readyState < 2) return;
+      try {
+        const barcodes = await detector.detect(video);
+        if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+          const valor = String(barcodes[0].rawValue).trim().toUpperCase();
+          this.cerrarEscanerQr();
+          this.codigoValidarQr = valor;
+          this.cdr.markForCheck();
+          await this.validarPaseQr();
+        }
+      } catch {}
+    }, 300);
+  }
+
+  private detenerLoopQr() {
+    if (this.qrScanTimer) {
+      clearInterval(this.qrScanTimer);
+      this.qrScanTimer = null;
+    }
+  }
+
+  cerrarEscanerQr() {
+    this.detenerLoopQr();
+    if (this.qrStream) {
+      this.qrStream.getTracks().forEach((t) => t.stop());
+      this.qrStream = null;
+    }
+    this.modalEscanerQr = false;
+    this.cdr.markForCheck();
+  }
+
+  get esAdmin(): boolean {
+    return this.usuario?.role === 'admin';
   }
 
   ngOnInit() {
     this.usuario = this.authService.getCurrentUser();
+    this.cargarFavoritos();
     this.cargarMoteles();
     this.cargarReservas();
+    this.obtenerUbicacionInicial();
+  }
+
+  obtenerUbicacionInicial() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.ubicacionUsuario = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude
+        };
+        this.actualizarDistanciasMoteles();
+        this.cdr.markForCheck();
+      },
+      () => {},
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  }
+
+  calcularDistanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371;
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  actualizarDistanciasMoteles() {
+    if (!this.ubicacionUsuario) return;
+    const { lat, lon } = this.ubicacionUsuario;
+    this.todosLosMoteles = this.todosLosMoteles.map((m) => ({
+      ...m,
+      distanciaKm:
+        m.lat && m.lon ? this.calcularDistanciaKm(lat, lon, m.lat, m.lon) : undefined
+    }));
+    this.moteles = this.todosLosMoteles
+      .filter((m) => m.activo !== false)
+      .sort((a, b) => (a.distanciaKm ?? 9999) - (b.distanciaKm ?? 9999));
+  }
+
+  formatearDistancia(km?: number): string {
+    if (km === undefined || km === null || isNaN(km)) return '';
+    const mins = Math.max(2, Math.round((km / 25) * 60));
+    if (km < 1) {
+      return `${Math.round(km * 1000)} m · ~${mins} min`;
+    }
+    return `${km.toFixed(1)} km · ~${mins} min`;
+  }
+
+  formatearPrecioCorto(precio?: string): string {
+    if (!precio) return '$--';
+    const num = parseInt(precio.replace(/\D/g, ''), 10);
+    if (!num) return precio.split('/')[0].trim();
+    if (num >= 1000) {
+      return `$${Math.round(num / 1000)}k`;
+    }
+    return `$${num}`;
+  }
+
+  get motelesCercanos(): Motel[] {
+    let lista = [...this.moteles];
+    if (this.radioKm > 0 && this.ubicacionUsuario) {
+      lista = lista.filter(
+        (m) => m.distanciaKm !== undefined && m.distanciaKm <= this.radioKm
+      );
+    }
+    return lista.sort((a, b) => (a.distanciaKm ?? 9999) - (b.distanciaKm ?? 9999));
   }
 
   cargarMoteles(mostrarOverlay = true) {
@@ -247,6 +650,7 @@ export class HomePage implements OnInit {
       next: (lista) => {
         this.todosLosMoteles = lista || [];
         this.moteles = this.todosLosMoteles.filter(m => m.activo !== false);
+        this.actualizarDistanciasMoteles();
         this.cargandoMoteles = false;
         this.loadingService.hide();
         if (this.seccionActual === 'cerca') {
@@ -266,6 +670,12 @@ export class HomePage implements OnInit {
 
   get motelesFiltrados(): Motel[] {
     let lista = [...this.todosLosMoteles];
+
+    if (this.filtroEstado === 'activos') {
+      lista = lista.filter(m => m.activo !== false);
+    } else if (this.filtroEstado === 'inactivos') {
+      lista = lista.filter(m => m.activo === false);
+    }
 
     if (this.columnaOrden) {
       lista.sort((a, b) => {
@@ -348,8 +758,11 @@ export class HomePage implements OnInit {
     this.cargandoReservas = true;
     try {
       const usuarioId = this.usuario?.id || 1;
+      const url = this.esAdmin
+        ? `${environment.apiUrl}/reservas`
+        : `${environment.apiUrl}/reservas/${usuarioId}`;
       const res = await firstValueFrom(
-        this.http.get<{ success: boolean; data: Reserva[] }>(`${environment.apiUrl}/reservas/${usuarioId}`)
+        this.http.get<{ success: boolean; data: Reserva[] }>(url)
       );
       if (res && res.data) {
         this.listaReservas = res.data;
@@ -442,6 +855,9 @@ export class HomePage implements OnInit {
   }
 
   cambiarSeccion(seccion: string) {
+    if (seccion === 'maestras' && !this.esAdmin) {
+      seccion = 'moteles';
+    }
     this.seccionActual = seccion;
     this.cerrarMenu();
     if (seccion === 'reservas') {
@@ -458,39 +874,142 @@ export class HomePage implements OnInit {
     this.mapaOsm?.remove();
     this.userMarker = null;
     this.userCircle = null;
+    this.radiusCircle = null;
+    this.motelMarkers.clear();
     const container = document.getElementById('mapa-osm');
     if (!container) return;
 
-    this.mapaOsm = L.map('mapa-osm').setView([4.662, -74.058], 13);
+    const centroInicial: [number, number] = this.ubicacionUsuario
+      ? [this.ubicacionUsuario.lat, this.ubicacionUsuario.lon]
+      : [4.662, -74.058];
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(this.mapaOsm);
+    this.mapaOsm = L.map('mapa-osm', { zoomControl: false }).setView(centroInicial, 13);
 
-    this.moteles.forEach(m => {
-      if (m.lat && m.lon) {
-        L.marker([m.lat, m.lon])
-          .addTo(this.mapaOsm!)
-          .bindPopup(`<b>${m.nombre}</b><br>${m.precio}`)
-          .on('click', () => this.ver(m));
-      }
-    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19
+    }).addTo(this.mapaOsm);
 
-    // Permitir tocar en el mapa para fijar la ubicación manualmente (ideal si no hay GPS o falla el permiso)
+    if (this.ubicacionUsuario) {
+      this.establecerUbicacionUsuario(
+        this.ubicacionUsuario.lat,
+        this.ubicacionUsuario.lon,
+        40,
+        false
+      );
+    } else {
+      this.buscarMiUbicacion(false);
+    }
+
+    this.renderizarPinesMapa();
+
+    // Permitir tocar en el mapa para fijar la ubicación manualmente
     this.mapaOsm.on('click', (e: any) => {
       if (e?.latlng) {
         this.establecerUbicacionUsuario(e.latlng.lat, e.latlng.lng, 35, false);
       }
     });
 
-    this.buscarMiUbicacion(false);
-
     setTimeout(() => this.mapaOsm?.invalidateSize(), 200);
   }
 
+  renderizarPinesMapa() {
+    if (!this.mapaOsm) return;
+
+    this.motelMarkers.forEach((marker) => this.mapaOsm?.removeLayer(marker));
+    this.motelMarkers.clear();
+
+    const lista = this.motelesCercanos;
+    if (!this.motelSeleccionadoMapa && lista.length > 0) {
+      this.motelSeleccionadoMapa = lista[0];
+    }
+
+    lista.forEach((m) => {
+      if (m.lat && m.lon) {
+        const esActivo = this.motelSeleccionadoMapa?.id === m.id;
+        const pinEl = document.createElement('div');
+        pinEl.className = `motel-price-pin${esActivo ? ' pin-activo' : ''}`;
+
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'pin-price';
+        priceSpan.textContent = this.formatearPrecioCorto(m.precio);
+
+        const starSpan = document.createElement('span');
+        starSpan.className = 'pin-star';
+        starSpan.textContent = `★ ${m.estrellas || '4.8'}`;
+
+        pinEl.append(priceSpan, starSpan);
+
+        const priceIcon = L.divIcon({
+          className: 'motel-price-pin-wrapper',
+          html: pinEl.outerHTML,
+          iconSize: [94, 34],
+          iconAnchor: [47, 17]
+        });
+
+        const marker = L.marker([m.lat, m.lon], { icon: priceIcon })
+          .addTo(this.mapaOsm!)
+          .on('click', () => {
+            this.seleccionarMotelEnMapa(m);
+          });
+
+        this.motelMarkers.set(m.id, marker);
+      }
+    });
+
+    this.actualizarCirculoRadio();
+  }
+
+  seleccionarMotelEnMapa(m: Motel) {
+    this.motelSeleccionadoMapa = m;
+    if (this.mapaOsm && m.lat && m.lon) {
+      this.mapaOsm.flyTo([m.lat, m.lon], 15, { duration: 0.6 });
+    }
+    this.renderizarPinesMapa();
+    this.cdr.markForCheck();
+  }
+
+  cambiarRadioKm(km: number) {
+    this.radioKm = km;
+    if (this.motelSeleccionadoMapa && !this.motelesCercanos.some(m => m.id === this.motelSeleccionadoMapa?.id)) {
+      this.motelSeleccionadoMapa = this.motelesCercanos[0] || null;
+    }
+    this.renderizarPinesMapa();
+    this.cdr.markForCheck();
+  }
+
+  actualizarCirculoRadio() {
+    if (!this.mapaOsm) return;
+    if (this.radiusCircle) {
+      this.mapaOsm.removeLayer(this.radiusCircle);
+      this.radiusCircle = null;
+    }
+    if (this.radioKm > 0 && this.ubicacionUsuario) {
+      this.radiusCircle = L.circle([this.ubicacionUsuario.lat, this.ubicacionUsuario.lon], {
+        radius: this.radioKm * 1000,
+        color: '#d4af37',
+        fillColor: '#d4af37',
+        fillOpacity: 0.06,
+        weight: 1.5,
+        dashArray: '6, 6'
+      }).addTo(this.mapaOsm);
+    }
+  }
+
+  abrirComoLlegar(m: Motel, event?: Event) {
+    event?.stopPropagation();
+    if (!m.lat || !m.lon) return;
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}`, '_blank', 'noopener');
+  }
+
   establecerUbicacionUsuario(lat: number, lon: number, precision = 40, centrar = true) {
+    this.ubicacionUsuario = { lat, lon };
+    this.actualizarDistanciasMoteles();
+
     if (!this.mapaOsm) return;
 
     if (centrar) {
-      this.mapaOsm.setView([lat, lon], 15);
+      this.mapaOsm.setView([lat, lon], 14);
     }
 
     if (this.userMarker) {
@@ -502,9 +1021,9 @@ export class HomePage implements OnInit {
 
     this.userCircle = L.circle([lat, lon], {
       radius: precision,
-      color: '#2563eb',
-      fillColor: '#3b82f6',
-      fillOpacity: 0.15,
+      color: '#38bdf8',
+      fillColor: '#38bdf8',
+      fillOpacity: 0.14,
       weight: 1.5
     }).addTo(this.mapaOsm);
 
@@ -514,12 +1033,15 @@ export class HomePage implements OnInit {
         <div class="user-location-pulse"></div>
         <div class="user-location-dot"></div>
       `,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12]
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
     });
 
-    this.userMarker = L.marker([lat, lon], { icon: userIcon })
+    this.userMarker = L.marker([lat, lon], { icon: userIcon, zIndexOffset: 1000 })
       .addTo(this.mapaOsm);
+
+    this.renderizarPinesMapa();
+    this.cdr.markForCheck();
   }
 
   buscarMiUbicacion(mostrarAlertaSiFalla = true) {
@@ -598,12 +1120,79 @@ export class HomePage implements OnInit {
 
   ver(m: Motel) {
     this.motel = m;
+    this.planSeleccionado = 'noche';
+    this.resenasMotelActual = [];
     this.reservaForm.patchValue({
       fecha: new Date().toISOString().split('T')[0],
       hora: '20:00'
     });
     this.modal = true;
+    this.cargarResenasMotel(m.id);
     this.cdr.markForCheck();
+  }
+
+  async cargarResenasMotel(motelId: number | string) {
+    try {
+      const res = await firstValueFrom(
+        this.http.get<{ success: boolean; data: { id: number; estrellas: number; comentario: string; creado_en: string }[] }>(
+          `${environment.apiUrl}/moteles/${motelId}/resenas`
+        )
+      );
+      this.resenasMotelActual = res?.data || [];
+      this.cdr.markForCheck();
+    } catch {
+      this.resenasMotelActual = [];
+    }
+  }
+
+  abrirModalResena(r: Reserva) {
+    this.reservaResenaActiva = r;
+    this.resenaEstrellas = 5;
+    this.resenaComentario = '';
+    this.modalResena = true;
+    this.cdr.markForCheck();
+  }
+
+  cerrarModalResena() {
+    this.modalResena = false;
+    this.reservaResenaActiva = null;
+    this.cdr.markForCheck();
+  }
+
+  async enviarResena() {
+    if (!this.reservaResenaActiva || this.enviandoResena) return;
+    this.enviandoResena = true;
+    this.cdr.markForCheck();
+
+    try {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; message: string }>(
+          `${environment.apiUrl}/reservas/${this.reservaResenaActiva.id}/resena`,
+          { estrellas: this.resenaEstrellas, comentario: this.resenaComentario }
+        )
+      );
+      this.enviandoResena = false;
+      this.modalResena = false;
+      this.reservaResenaActiva = null;
+      await Promise.all([this.cargarReservas(), Promise.resolve(this.cargarMoteles(false))]);
+      this.cdr.markForCheck();
+
+      await this.mostrarAlerta({
+        tipo: 'success',
+        titulo: '¡Reseña Publicada!',
+        mensaje: res?.message || 'Tu calificación anónima ha sido guardada.',
+        textoBoton: 'Aceptar'
+      });
+    } catch (err: any) {
+      this.enviandoResena = false;
+      this.cdr.markForCheck();
+      await this.mostrarAlerta({
+        tipo: 'error',
+        titulo: 'No se pudo enviar',
+        mensaje: err?.error?.message || 'Ocurrió un error al guardar tu reseña.',
+        textoBoton: 'Entendido'
+      });
+    }
   }
 
   cerrarModal() {
@@ -645,18 +1234,22 @@ export class HomePage implements OnInit {
     const horaFinal = this.formatearHora12h(hora || '20:00');
     const usuarioId = this.usuario?.id || 1;
     const fechaReserva = fecha;
+    const planElegido = this.planSeleccionado;
+    const precioElegido = this.precioPlanActual;
 
     this.guardandoReserva = true;
     this.loadingService.show('Guardando tu reserva en la base de datos...');
     this.cdr.markForCheck();
 
     try {
-      await firstValueFrom(
-        this.http.post(`${environment.apiUrl}/reservas`, {
+      const res = await firstValueFrom(
+        this.http.post<{ success: boolean; reservaId?: number; codigo_qr?: string; data?: Reserva }>(`${environment.apiUrl}/reservas`, {
           motel_id: motelSeleccionado.id,
           usuario_id: usuarioId,
           fecha: fechaReserva,
-          hora: horaFinal
+          hora: horaFinal,
+          plan: planElegido,
+          precio: precioElegido
         })
       );
 
@@ -667,18 +1260,19 @@ export class HomePage implements OnInit {
 
       this.cargarReservas();
 
-      const verReservas = await this.mostrarAlerta({
-        tipo: 'success',
-        titulo: '¡Reserva Confirmada!',
-        subtitulo: motelSeleccionado.nombre,
-        mensaje: `Tu reserva para el día ${fechaReserva} a las ${horaFinal} ha sido guardada exitosamente en la base de datos.`,
-        textoBoton: 'Ver Mis Reservas',
-        mostrarCancelar: true,
-        textoCancelar: 'Cerrar'
-      });
-      if (verReservas) {
-        this.cambiarSeccion('reservas');
-      }
+      const reservaCreada: Reserva = res.data || {
+        id: res.reservaId || Date.now(),
+        motel_id: Number(motelSeleccionado.id),
+        motel_nombre: motelSeleccionado.nombre,
+        direccion: motelSeleccionado.direccion,
+        fecha: fechaReserva,
+        hora: horaFinal,
+        precio: motelSeleccionado.precio,
+        estado: 'Confirmada',
+        codigo_qr: res.codigo_qr
+      };
+
+      this.abrirPaseQr(reservaCreada);
 
     } catch (error: any) {
       console.error('[CONFIRMAR RESERVA ERROR]', error);
@@ -697,10 +1291,12 @@ export class HomePage implements OnInit {
 
 
   abrirModalNuevoMotel() {
+    if (!this.esAdmin) return;
     this.motelEditandoId = null;
     this.previewFoto = '';
     this.estrellasSeleccionadas = 5;
     this.estrellasHover = 0;
+    this.amenidadesSeleccionadas = ['parqueadero', '24h'];
     this.nuevoMotelForm.reset({
       nombre: '',
       direccion: '',
@@ -714,14 +1310,17 @@ export class HomePage implements OnInit {
     });
     this.modalNuevoMotel = true;
     this.cdr.markForCheck();
+    setTimeout(() => this.iniciarMapaPickerAdmin(), 250);
   }
 
   abrirModalEditarMotel(motel: Motel) {
+    if (!this.esAdmin) return;
     this.motelEditandoId = motel.id;
     this.previewFoto = motel.imagen || '';
     const numEstrellas = Math.round(parseFloat(motel.estrellas || '5')) || 5;
     this.estrellasSeleccionadas = Math.min(Math.max(numEstrellas, 1), 5);
     this.estrellasHover = 0;
+    this.amenidadesSeleccionadas = [...(motel.amenidades || ['parqueadero', '24h'])];
     this.nuevoMotelForm.reset({
       nombre: motel.nombre || '',
       direccion: motel.direccion || '',
@@ -735,6 +1334,38 @@ export class HomePage implements OnInit {
     });
     this.modalNuevoMotel = true;
     this.cdr.markForCheck();
+    setTimeout(() => this.iniciarMapaPickerAdmin(), 250);
+  }
+
+  iniciarMapaPickerAdmin() {
+    this.mapaPickerAdmin?.remove();
+    this.mapaPickerAdmin = null;
+    this.pickerMarkerAdmin = null;
+
+    const container = document.getElementById('mapa-picker-admin');
+    if (!container) return;
+
+    const lat = Number(this.nuevoMotelForm.get('lat')?.value) || 4.675;
+    const lon = Number(this.nuevoMotelForm.get('lon')?.value) || -74.055;
+
+    this.mapaPickerAdmin = L.map('mapa-picker-admin', { zoomControl: true }).setView([lat, lon], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19
+    }).addTo(this.mapaPickerAdmin);
+
+    this.pickerMarkerAdmin = L.marker([lat, lon]).addTo(this.mapaPickerAdmin);
+
+    this.mapaPickerAdmin.on('click', (e: any) => {
+      if (e?.latlng) {
+        const newLat = Number(e.latlng.lat.toFixed(4));
+        const newLon = Number(e.latlng.lng.toFixed(4));
+        this.nuevoMotelForm.patchValue({ lat: newLat, lon: newLon });
+        this.pickerMarkerAdmin?.setLatLng([newLat, newLon]);
+        this.cdr.markForCheck();
+      }
+    });
+
+    setTimeout(() => this.mapaPickerAdmin?.invalidateSize(), 200);
   }
 
   seleccionarEstrellas(n: number) {
@@ -755,6 +1386,9 @@ export class HomePage implements OnInit {
   }
 
   cerrarModalNuevoMotel() {
+    this.mapaPickerAdmin?.remove();
+    this.mapaPickerAdmin = null;
+    this.pickerMarkerAdmin = null;
     this.modalNuevoMotel = false;
     this.motelEditandoId = null;
     this.previewFoto = '';
@@ -785,10 +1419,11 @@ export class HomePage implements OnInit {
   usarMiUbicacionParaMotel() {
     navigator.geolocation?.getCurrentPosition(
       pos => {
-        this.nuevoMotelForm.patchValue({
-          lat: Number(pos.coords.latitude.toFixed(4)),
-          lon: Number(pos.coords.longitude.toFixed(4))
-        });
+        const lat = Number(pos.coords.latitude.toFixed(4));
+        const lon = Number(pos.coords.longitude.toFixed(4));
+        this.nuevoMotelForm.patchValue({ lat, lon });
+        this.pickerMarkerAdmin?.setLatLng([lat, lon]);
+        this.mapaPickerAdmin?.setView([lat, lon], 15);
         this.cdr.markForCheck();
       },
       () => {
@@ -809,6 +1444,7 @@ export class HomePage implements OnInit {
     const formVal = this.nuevoMotelForm.getRawValue();
     const payload = {
       ...formVal,
+      amenidades: this.amenidadesSeleccionadas,
       imagen: formVal.imagen || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80'
     };
 
@@ -955,8 +1591,8 @@ export class HomePage implements OnInit {
       this.cdr.markForCheck();
       return;
     }
-    if (pass.length < 4) {
-      this.errorClavePerfil = 'La contraseña debe tener al menos 4 caracteres.';
+    if (pass.length < 6) {
+      this.errorClavePerfil = 'La contraseña debe tener al menos 6 caracteres.';
       this.cdr.markForCheck();
       return;
     }

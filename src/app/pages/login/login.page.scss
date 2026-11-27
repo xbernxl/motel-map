@@ -1,7 +1,9 @@
 .login-content {
-  --background: #f8fafc;
-  background: #f8fafc;
-  color: #0f172a;
+  --background: #09090d;
+  background: radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.12), transparent 45%),
+              radial-gradient(circle at 80% 85%, rgba(225, 29, 72, 0.1), transparent 45%),
+              #09090d;
+  color: #f8fafc;
 }
 
 .login-container {
@@ -16,11 +18,12 @@
 .login-card {
   width: 100%;
   max-width: 420px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
+  background: rgba(18, 18, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
   padding: 38px 32px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(212, 175, 55, 0.06);
+  backdrop-filter: blur(18px);
   box-sizing: border-box;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
@@ -42,16 +45,16 @@
 }
 
 .brand-avatar {
-  width: 54px;
-  height: 54px;
-  background: #000000;
-  color: #ffffff;
-  border-radius: 14px;
+  width: 58px;
+  height: 58px;
+  background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
+  color: #09090d;
+  border-radius: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 24px rgba(212, 175, 55, 0.28);
 
   ion-icon {
     font-size: 28px;
@@ -59,16 +62,16 @@
 }
 
 .login-title {
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-weight: 800;
-  color: #0f172a;
+  color: #f8fafc;
   margin: 0;
   letter-spacing: -0.4px;
 }
 
 .login-subtitle {
   font-size: 0.9rem;
-  color: #64748b;
+  color: #94a3b8;
   margin: 6px 0 0;
   font-weight: 450;
 }
@@ -79,7 +82,8 @@
 
 .auth-tabs {
   display: flex;
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
@@ -95,7 +99,7 @@
   border-radius: 9px;
   border: none;
   background: transparent;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -106,13 +110,13 @@
   }
 
   &:hover:not(.active) {
-    color: #0f172a;
+    color: #f8fafc;
   }
 
   &.active {
-    background: #000000;
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
+    color: #09090d;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
   }
 }
 
@@ -211,33 +215,34 @@
 .form-label {
   font-size: 0.86rem;
   font-weight: 600;
-  color: #1e293b;
+  color: #cbd5e1;
 }
 
 .input-control {
   display: flex;
   align-items: center;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   padding: 0 14px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 
   &:focus-within {
-    border-color: #000000;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    border-color: #d4af37;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
   }
 
   &.input-error {
     border-color: #f43f5e;
-    background-color: #fffbfa;
-    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.1);
+    background-color: rgba(244, 63, 94, 0.08);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.15);
   }
 }
 
 .input-icon {
   font-size: 1.18rem;
-  color: #64748b;
+  color: #94a3b8;
   margin-right: 10px;
   flex-shrink: 0;
 }
@@ -248,11 +253,11 @@
   background: transparent;
   outline: none;
   font-size: 0.95rem;
-  color: #0f172a;
+  color: #f8fafc;
   padding: 12px 0;
 
   &::placeholder {
-    color: #94a3b8;
+    color: #64748b;
   }
 }
 
@@ -260,7 +265,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #64748b;
+  color: #94a3b8;
   font-size: 1.22rem;
   display: flex;
   align-items: center;
@@ -270,8 +275,8 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
-    color: #000000;
-    background: #f1f5f9;
+    color: #f5d061;
+    background: rgba(255, 255, 255, 0.06);
   }
 }
 
@@ -286,14 +291,14 @@
   align-items: center;
   gap: 9px;
   font-size: 0.86rem;
-  color: #475569;
+  color: #94a3b8;
   cursor: pointer;
   user-select: none;
 
   input {
     width: 16px;
     height: 16px;
-    accent-color: #000000;
+    accent-color: #d4af37;
     cursor: pointer;
   }
 }
@@ -303,12 +308,12 @@
   width: 100%;
   margin-top: 6px;
   padding: 13px 20px;
-  background: #000000;
-  color: #ffffff;
-  border: 1px solid #000000;
+  background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
+  color: #09090d;
+  border: none;
   border-radius: 12px;
   font-size: 0.96rem;
-  font-weight: 600;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,10 +322,9 @@
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: #1e293b;
-    border-color: #1e293b;
+    background: linear-gradient(135deg, #f5d061 0%, #d4af37 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
   }
 
   &:active:not(:disabled) {
@@ -340,50 +344,20 @@
   .login-spinner {
     width: 20px;
     height: 20px;
-    --color: #ffffff;
-  }
-}
-
-.switch-mode-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 0.88rem;
-
-  .switch-text {
-    color: #64748b;
-  }
-
-  .btn-switch-link {
-    background: transparent;
-    border: none;
-    padding: 0;
-    color: #000000;
-    font-weight: 700;
-    font-size: 0.88rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.15s ease;
-
-    &:hover {
-      color: #0284c7;
-    }
+    --color: #09090d;
   }
 }
 
 .login-footer {
   margin-top: 26px;
   padding-top: 18px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
 
   p {
     margin: 0;
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: #64748b;
   }
 }
 

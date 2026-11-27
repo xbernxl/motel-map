@@ -3,7 +3,7 @@
     {
       "id": 1,
       "username": "admin",
-      "password": "admin",
+      "password": "scrypt$f4bb0e9918a4fecaf89cf9ad1f0467fd$60e42faf127148e0b6705f026662018d22554ba596ae2a809c31585b791d27d113f84b13642275ebe64caf219423495c888dec7b3fc96a70aee8ed9a162deb5e",
       "nombre": "Administrador",
       "rol": "admin"
     }
@@ -19,7 +19,13 @@
       "estrellas": "4.8",
       "lat": 4.675,
       "lon": -74.055,
-      "activo": true
+      "activo": true,
+      "amenidades": [
+        "jacuzzi",
+        "luces",
+        "24h",
+        "parqueadero"
+      ]
     },
     {
       "id": 2,
@@ -31,7 +37,13 @@
       "estrellas": "4.9",
       "lat": 4.662,
       "lon": -74.058,
-      "activo": true
+      "activo": true,
+      "amenidades": [
+        "sauna",
+        "jacuzzi",
+        "tematica",
+        "wifi"
+      ]
     },
     {
       "id": 3,
@@ -43,7 +55,13 @@
       "estrellas": "4.7",
       "lat": 4.648,
       "lon": -74.062,
-      "activo": true
+      "activo": true,
+      "amenidades": [
+        "parqueadero",
+        "24h",
+        "wifi",
+        "sonido"
+      ]
     },
     {
       "id": 4,
@@ -55,7 +73,15 @@
       "estrellas": "4.0",
       "lat": 4.6402,
       "lon": -74.1619,
-      "activo": true
+      "activo": true,
+      "amenidades": [
+        "jacuzzi",
+        "sauna",
+        "luces",
+        "sonido",
+        "tematica",
+        "24h"
+      ]
     }
   ],
   "reservas": [

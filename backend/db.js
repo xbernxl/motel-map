@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { hashPassword } = require('./security');
 
 const SEED_FILE = path.resolve(__dirname, 'data.json');
 const DATA_FILE = process.env.VERCEL
@@ -82,7 +84,7 @@ const db = {
     const nuevoUsuario = {
       id: newId,
       username: trimmedUser,
-      password: trimmedPass,
+      password: hashPassword(trimmedPass),
       nombre: trimmedName,
       rol: role
     };
@@ -96,7 +98,7 @@ const db = {
     const trimmedPass = (newPassword || '').trim();
     const user = store.usuarios.find(u => u.id === Number(userId));
     if (user) {
-      user.password = trimmedPass;
+      user.password = hashPassword(trimmedPass);
       saveData(store);
       return { affectedRows: 1 };
     }
@@ -104,10 +106,15 @@ const db = {
   },
 
   async getMoteles() {
-    return store.moteles;
+    return store.moteles.map(m => ({
+      ...m,
+      amenidades: Array.isArray(m.amenidades) && m.amenidades.length > 0
+        ? m.amenidades
+        : ['parqueadero', '24h', 'wifi']
+    }));
   },
 
-  async createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas = '4.8', lat = 4.675, lon = -74.055, activo = true }) {
+  async createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas = '4.8', lat = 4.675, lon = -74.055, activo = true, amenidades = [] }) {
     const newId = store.moteles.length ? Math.max(...store.moteles.map(m => m.id)) + 1 : 1;
     const nuevoMotel = {
       id: newId,
@@ -119,7 +126,8 @@ const db = {
       estrellas: estrellas ? String(estrellas) : '4.8',
       lat: Number(lat) || 4.675,
       lon: Number(lon) || -74.055,
-      activo: activo !== false
+      activo: activo !== false,
+      amenidades: Array.isArray(amenidades) ? amenidades : []
     };
     store.moteles.push(nuevoMotel);
     saveData(store);
@@ -156,9 +164,10 @@ const db = {
     return null;
   },
 
-  async createReserva({ motel_id, usuario_id, fecha, hora }) {
+  async createReserva({ motel_id, usuario_id, fecha, hora, plan = 'noche', precio }) {
     const newId = store.reservas.length ? Math.max(...store.reservas.map(r => r.id)) + 1 : 1;
     const motel = store.moteles.find(m => m.id === Number(motel_id));
+    const codigo_qr = `MM-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
     const nuevaReserva = {
       id: newId,
@@ -166,17 +175,35 @@ const db = {
       usuario_id: Number(usuario_id),
       fecha,
       hora,
+      plan,
       estado: 'Confirmada',
+      codigo_qr,
       creado_en: new Date().toISOString(),
       motel_nombre: motel ? motel.nombre : '',
       direccion: motel ? motel.direccion : '',
-      precio: motel ? motel.precio : '',
+      precio: precio || (motel ? motel.precio : ''),
       imagen: motel ? motel.imagen : ''
     };
 
     store.reservas.push(nuevaReserva);
     saveData(store);
-    return { insertId: newId };
+    return { insertId: newId, codigo_qr, reserva: nuevaReserva };
+  },
+
+  async validarReservaPorCodigo(codigo) {
+    const norm = String(codigo || '').trim().toUpperCase();
+    const reserva = store.reservas.find(r => String(r.codigo_qr || '').toUpperCase() === norm);
+    if (!reserva) return { found: false };
+    if (reserva.estado === 'Cancelada') {
+      return { found: true, valid: false, reason: 'La reserva fue cancelada.', reserva };
+    }
+    if (reserva.estado === 'Check-in') {
+      return { found: true, valid: false, reason: 'Este pase QR ya fue utilizado.', reserva };
+    }
+    reserva.estado = 'Check-in';
+    reserva.checkin_en = new Date().toISOString();
+    saveData(store);
+    return { found: true, valid: true, reserva };
   },
 
   async cancelReserva(id) {
@@ -199,6 +226,10 @@ const db = {
     return null;
   },
 
+  async getReservaById(id) {
+    return store.reservas.find(r => r.id === Number(id)) || null;
+  },
+
   async getReservasByUser(usuarioId) {
     return store.reservas
       .filter(r => r.usuario_id === Number(usuarioId))
@@ -207,7 +238,62 @@ const db = {
   },
 
   async getAllReservas() {
-    return [...store.reservas].sort((a, b) => b.id - a.id);
+    return [...store.reservas]
+      .map(r => ({ ...r, estado: r.estado || 'Confirmada' }))
+      .sort((a, b) => b.id - a.id);
+  },
+
+  async getResenasByMotel(motelId) {
+    if (!Array.isArray(store.resenas)) store.resenas = [];
+    return store.resenas
+      .filter(r => Number(r.motel_id) === Number(motelId))
+      .sort((a, b) => b.id - a.id)
+      .map(({ id, motel_id, estrellas, comentario, creado_en }) => ({
+        id,
+        motel_id,
+        estrellas,
+        comentario,
+        creado_en
+      }));
+  },
+
+  async createResena({ reserva_id, usuario_id, estrellas, comentario }) {
+    if (!Array.isArray(store.resenas)) store.resenas = [];
+    const reserva = store.reservas.find(r => r.id === Number(reserva_id));
+    if (!reserva) return { ok: false, status: 404, message: 'Reserva no encontrada.' };
+    if (Number(reserva.usuario_id) !== Number(usuario_id)) {
+      return { ok: false, status: 403, message: 'No puedes calificar una reserva de otro usuario.' };
+    }
+    if (reserva.estado !== 'Check-in') {
+      return { ok: false, status: 409, message: 'Solo puedes calificar después de realizar el Check-in.' };
+    }
+    if (reserva.resena_enviada) {
+      return { ok: false, status: 409, message: 'Ya enviaste una reseña para esta reserva.' };
+    }
+
+    const stars = Math.min(5, Math.max(1, Math.round(Number(estrellas) || 5)));
+    const newId = store.resenas.length ? Math.max(...store.resenas.map(r => r.id)) + 1 : 1;
+    const nuevaResena = {
+      id: newId,
+      motel_id: Number(reserva.motel_id),
+      reserva_id: Number(reserva.id),
+      estrellas: stars,
+      comentario: String(comentario || '').trim().slice(0, 300),
+      creado_en: new Date().toISOString()
+    };
+
+    store.resenas.push(nuevaResena);
+    reserva.resena_enviada = true;
+
+    const motel = store.moteles.find(m => m.id === Number(reserva.motel_id));
+    if (motel) {
+      const motelResenas = store.resenas.filter(r => Number(r.motel_id) === Number(motel.id));
+      const suma = motelResenas.reduce((acc, r) => acc + Number(r.estrellas), 0);
+      motel.estrellas = (suma / motelResenas.length).toFixed(1);
+    }
+
+    saveData(store);
+    return { ok: true, resena: nuevaResena, estrellas: motel ? motel.estrellas : String(stars) };
   }
 };
 

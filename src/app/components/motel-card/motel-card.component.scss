@@ -1,53 +1,138 @@
 .motel-card {
-  background: #ffffff;
+  background: linear-gradient(165deg, #171722 0%, #111119 100%);
   margin: 0;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
   width: 100%;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212, 175, 55, 0.42);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.08);
+  }
 }
 
 .image-wrapper {
+  position: relative;
   width: 100%;
-  height: 250px;
+  height: 230px;
   overflow: hidden;
-  background-color: #f1f5f9;
+  background-color: #0d0d14;
 
   .motel-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .image-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9, 9, 13, 0.2) 0%, rgba(9, 9, 13, 0.05) 45%, rgba(17, 17, 25, 0.92) 100%);
+    pointer-events: none;
   }
 }
 
+.motel-card:hover .motel-img {
+  transform: scale(1.05);
+}
+
+.card-top-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.badge-luxury {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  background: rgba(9, 9, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+
+  ion-icon {
+    font-size: 0.88rem;
+  }
+
+  &.badge-rating {
+    border-color: rgba(212, 175, 55, 0.45);
+    color: #f5d061;
+
+    ion-icon {
+      color: #d4af37;
+    }
+  }
+
+  &.badge-distance {
+    margin-left: auto;
+    color: #e2e8f0;
+
+    ion-icon {
+      color: #d4af37;
+    }
+  }
+}
+
+.card-price-pill {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(18, 18, 26, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #f5d061;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  backdrop-filter: blur(8px);
+}
+
 ion-card-header {
-  padding: 20px 20px 10px 20px;
+  padding: 16px 20px 8px 20px;
 }
 
 .motel-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #000000;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #f8fafc;
   margin: 0;
+  letter-spacing: -0.2px;
 }
 
 .motel-address {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 0.95rem;
-  color: #64748b;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 0.88rem;
+  color: #94a3b8;
 
   ion-icon {
-    font-size: 1.1rem;
-    color: #000000;
+    font-size: 1rem;
+    color: #d4af37;
+    flex-shrink: 0;
   }
 }
 
@@ -59,17 +144,35 @@ ion-card-content {
 }
 
 .motel-description {
-  margin: 8px 0 16px 0;
-  font-size: 0.98rem;
-  line-height: 1.5;
-  color: #334155;
+  margin: 6px 0 12px 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #cbd5e1;
 }
 
-.motel-price {
-  margin-bottom: 18px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #000000;
+.amenidades-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.amenidad-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 0.85rem;
+    color: #d4af37;
+  }
 }
 
 .actions-row {
@@ -79,24 +182,55 @@ ion-card-content {
 
   ion-button {
     flex: 1;
-    --border-radius: 10px;
-    font-size: 0.95rem;
+    --border-radius: 12px;
+    font-size: 0.92rem;
     font-weight: 700;
     height: 44px;
     margin: 0;
+    text-transform: none;
+    letter-spacing: 0.2px;
   }
 }
 
 .btn-ver {
-  --background: #ffffff;
-  --color: #000000;
-  --border-color: #000000;
-  --border-width: 2px;
+  --background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
+  --background-hover: linear-gradient(135deg, #f5d061 0%, #d4af37 100%);
+  --color: #09090d;
+  --border-color: transparent;
+  --border-width: 0;
+  --box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
 }
 
-.btn-reserva {
-  --background: #000000;
-  --color: #ffffff;
-  --border-color: #000000;
-  --border-width: 2px;
+
+.btn-card-fav {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 9, 13, 0.78);
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+
+  ion-icon {
+    font-size: 1.15rem;
+  }
+
+  &:hover {
+    transform: scale(1.08);
+    border-color: rgba(244, 63, 94, 0.6);
+  }
+
+  &.activo {
+    background: rgba(225, 29, 72, 0.22);
+    border-color: #f43f5e;
+    color: #fb7185;
+  }
 }

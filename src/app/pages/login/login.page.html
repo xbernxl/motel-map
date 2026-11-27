@@ -33,182 +33,206 @@
         </div>
       </div>
 
-      <div class="success-banner" *ngIf="mensajeExito">
-        <ion-icon name="checkmark-circle"></ion-icon>
-        <span>{{ mensajeExito }}</span>
-      </div>
-
-      <form *ngIf="modo === 'login'" [formGroup]="loginForm" (ngSubmit)="ingresar()" class="login-form">
-        <div class="form-group">
-          <label for="usuario" class="form-label">Usuario</label>
-          <div class="input-control" [class.input-error]="!!errorUsuario">
-            <ion-icon name="person" class="input-icon"></ion-icon>
-            <input
-              id="usuario"
-              type="text"
-              class="form-input"
-              formControlName="usuario"
-              (input)="limpiar('user')"
-              placeholder="Ingresa tu usuario"
-              autocomplete="username"
-            />
-          </div>
-          <div class="field-error" *ngIf="errorUsuario">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorUsuario }}</span>
-          </div>
+      @if (mensajeExito) {
+        <div class="success-banner">
+          <ion-icon name="checkmark-circle"></ion-icon>
+          <span>{{ mensajeExito }}</span>
         </div>
+      }
 
-        <div class="form-group">
-          <label for="clave" class="form-label">Contraseña</label>
-          <div class="input-control" [class.input-error]="!!errorClave">
-            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
-            <input
-              id="clave"
-              [type]="verClave ? 'text' : 'password'"
-              class="form-input"
-              formControlName="clave"
-              (input)="limpiar('pass')"
-              placeholder="Ingresa tu contraseña"
-              autocomplete="current-password"
-            />
-            <button
-              type="button"
-              class="btn-eye"
-              (click)="verPass()"
-              [attr.aria-label]="verClave ? 'Ocultar' : 'Ver'"
-            >
-              <ion-icon [name]="verClave ? 'eye-off' : 'eye'"></ion-icon>
-            </button>
+      @if (modo === 'login') {
+        <form [formGroup]="loginForm" (ngSubmit)="ingresar()" class="login-form">
+          <div class="form-group">
+            <label for="usuario" class="form-label">Usuario</label>
+            <div class="input-control" [class.input-error]="!!errorUsuario">
+              <ion-icon name="person" class="input-icon"></ion-icon>
+              <input
+                id="usuario"
+                type="text"
+                class="form-input"
+                formControlName="usuario"
+                (input)="limpiar('user')"
+                placeholder="Ingresa tu usuario"
+                autocomplete="username"
+              />
+            </div>
+            @if (errorUsuario) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorUsuario }}</span>
+              </div>
+            }
           </div>
-          <div class="field-error" *ngIf="errorClave">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorClave }}</span>
-          </div>
-        </div>
 
-        <div class="form-options">
-          <label class="checkbox-label">
-            <input
-              type="checkbox"
-              formControlName="recordarme"
-            />
-            <span>Recordar mi sesión</span>
-          </label>
-        </div>
+          <div class="form-group">
+            <label for="clave" class="form-label">Contraseña</label>
+            <div class="input-control" [class.input-error]="!!errorClave">
+              <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+              <input
+                id="clave"
+                [type]="verClave ? 'text' : 'password'"
+                class="form-input"
+                formControlName="clave"
+                (input)="limpiar('pass')"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="btn-eye"
+                (click)="verPass()"
+                [attr.aria-label]="verClave ? 'Ocultar' : 'Ver'"
+              >
+                <ion-icon [name]="verClave ? 'eye-off' : 'eye'"></ion-icon>
+              </button>
+            </div>
+            @if (errorClave) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorClave }}</span>
+              </div>
+            }
+          </div>
 
-        <button
-          type="submit"
-          class="btn-submit"
-          [disabled]="cargando"
-        >
-          <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
-          <span *ngIf="cargando">Iniciando sesión...</span>
-          <span *ngIf="!cargando">Ingresar</span>
-          <ion-icon *ngIf="!cargando" name="log-in"></ion-icon>
-        </button>
-      </form>
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input
+                type="checkbox"
+                formControlName="recordarme"
+              />
+              <span>Recordar mi sesión</span>
+            </label>
+          </div>
 
-      <form *ngIf="modo === 'registro'" [formGroup]="registroForm" (ngSubmit)="registrarse()" class="login-form">
-        <div class="form-group">
-          <label for="reg-nombre" class="form-label">Nombre Completo</label>
-          <div class="input-control" [class.input-error]="!!errorRegNombre">
-            <ion-icon name="person" class="input-icon"></ion-icon>
-            <input
-              id="reg-nombre"
-              type="text"
-              class="form-input"
-              formControlName="nombre"
-              (input)="limpiar('regNombre')"
-              placeholder="Ej: Carlos Gómez"
-              autocomplete="name"
-            />
-          </div>
-          <div class="field-error" *ngIf="errorRegNombre">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorRegNombre }}</span>
-          </div>
-        </div>
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="cargando"
+          >
+            @if (cargando) {
+              <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+              <span>Iniciando sesión...</span>
+            } @else {
+              <span>Ingresar</span>
+              <ion-icon name="log-in"></ion-icon>
+            }
+          </button>
+        </form>
+      }
 
-        <div class="form-group">
-          <label for="reg-usuario" class="form-label">Nombre de Usuario</label>
-          <div class="input-control" [class.input-error]="!!errorRegUsuario">
-            <ion-icon name="person" class="input-icon"></ion-icon>
-            <input
-              id="reg-usuario"
-              type="text"
-              class="form-input"
-              formControlName="usuario"
-              (input)="limpiar('regUser')"
-              placeholder="Ej: carlosg (mínimo 3 letras)"
-              autocomplete="username"
-            />
+      @if (modo === 'registro') {
+        <form [formGroup]="registroForm" (ngSubmit)="registrarse()" class="login-form">
+          <div class="form-group">
+            <label for="reg-nombre" class="form-label">Nombre Completo</label>
+            <div class="input-control" [class.input-error]="!!errorRegNombre">
+              <ion-icon name="person" class="input-icon"></ion-icon>
+              <input
+                id="reg-nombre"
+                type="text"
+                class="form-input"
+                formControlName="nombre"
+                (input)="limpiar('regNombre')"
+                placeholder="Ej: Carlos Gómez"
+                autocomplete="name"
+              />
+            </div>
+            @if (errorRegNombre) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorRegNombre }}</span>
+              </div>
+            }
           </div>
-          <div class="field-error" *ngIf="errorRegUsuario">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorRegUsuario }}</span>
-          </div>
-        </div>
 
-        <div class="form-group">
-          <label for="reg-clave" class="form-label">Contraseña</label>
-          <div class="input-control" [class.input-error]="!!errorRegClave">
-            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
-            <input
-              id="reg-clave"
-              [type]="regVerClave ? 'text' : 'password'"
-              class="form-input"
-              formControlName="clave"
-              (input)="limpiar('regPass')"
-              placeholder="Mínimo 6 caracteres"
-              autocomplete="new-password"
-            />
-            <button
-              type="button"
-              class="btn-eye"
-              (click)="verPassReg()"
-              [attr.aria-label]="regVerClave ? 'Ocultar' : 'Ver'"
-            >
-              <ion-icon [name]="regVerClave ? 'eye-off' : 'eye'"></ion-icon>
-            </button>
+          <div class="form-group">
+            <label for="reg-usuario" class="form-label">Nombre de Usuario</label>
+            <div class="input-control" [class.input-error]="!!errorRegUsuario">
+              <ion-icon name="person" class="input-icon"></ion-icon>
+              <input
+                id="reg-usuario"
+                type="text"
+                class="form-input"
+                formControlName="usuario"
+                (input)="limpiar('regUser')"
+                placeholder="Ej: carlosg (mínimo 3 letras)"
+                autocomplete="username"
+              />
+            </div>
+            @if (errorRegUsuario) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorRegUsuario }}</span>
+              </div>
+            }
           </div>
-          <div class="field-error" *ngIf="errorRegClave">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorRegClave }}</span>
-          </div>
-        </div>
 
-        <div class="form-group">
-          <label for="reg-confirmar" class="form-label">Confirmar Contraseña</label>
-          <div class="input-control" [class.input-error]="!!errorRegConfirmar">
-            <ion-icon name="lock-closed" class="input-icon"></ion-icon>
-            <input
-              id="reg-confirmar"
-              [type]="regVerClave ? 'text' : 'password'"
-              class="form-input"
-              formControlName="confirmarClave"
-              (input)="limpiar('regConfirm')"
-              placeholder="Repite tu contraseña"
-              autocomplete="new-password"
-            />
+          <div class="form-group">
+            <label for="reg-clave" class="form-label">Contraseña</label>
+            <div class="input-control" [class.input-error]="!!errorRegClave">
+              <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+              <input
+                id="reg-clave"
+                [type]="regVerClave ? 'text' : 'password'"
+                class="form-input"
+                formControlName="clave"
+                (input)="limpiar('regPass')"
+                placeholder="Mínimo 6 caracteres"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="btn-eye"
+                (click)="verPassReg()"
+                [attr.aria-label]="regVerClave ? 'Ocultar' : 'Ver'"
+              >
+                <ion-icon [name]="regVerClave ? 'eye-off' : 'eye'"></ion-icon>
+              </button>
+            </div>
+            @if (errorRegClave) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorRegClave }}</span>
+              </div>
+            }
           </div>
-          <div class="field-error" *ngIf="errorRegConfirmar">
-            <ion-icon name="alert-circle"></ion-icon>
-            <span>{{ errorRegConfirmar }}</span>
-          </div>
-        </div>
 
-        <button
-          type="submit"
-          class="btn-submit"
-          [disabled]="cargando"
-        >
-          <ion-spinner *ngIf="cargando" name="crescent" class="btn-spinner"></ion-spinner>
-          <span *ngIf="cargando">Creando cuenta...</span>
-          <span *ngIf="!cargando">Crear Cuenta</span>
-          <ion-icon *ngIf="!cargando" name="person-add"></ion-icon>
-        </button>
-      </form>
+          <div class="form-group">
+            <label for="reg-confirmar" class="form-label">Confirmar Contraseña</label>
+            <div class="input-control" [class.input-error]="!!errorRegConfirmar">
+              <ion-icon name="lock-closed" class="input-icon"></ion-icon>
+              <input
+                id="reg-confirmar"
+                [type]="regVerClave ? 'text' : 'password'"
+                class="form-input"
+                formControlName="confirmarClave"
+                (input)="limpiar('regConfirm')"
+                placeholder="Repite tu contraseña"
+                autocomplete="new-password"
+              />
+            </div>
+            @if (errorRegConfirmar) {
+              <div class="field-error">
+                <ion-icon name="alert-circle"></ion-icon>
+                <span>{{ errorRegConfirmar }}</span>
+              </div>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="btn-submit"
+            [disabled]="cargando"
+          >
+            @if (cargando) {
+              <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+              <span>Creando cuenta...</span>
+            } @else {
+              <span>Crear Cuenta</span>
+              <ion-icon name="person-add"></ion-icon>
+            }
+          </button>
+        </form>
+      }
 
       <div class="login-footer">
         <p>&copy; 2026 Motel Map. Todos los derechos reservados.</p>
