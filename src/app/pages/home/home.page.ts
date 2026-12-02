@@ -68,7 +68,6 @@ import {
   copyOutline,
   search,
   camera,
-  shieldCheckmark,
   heart,
   heartOutline
 } from 'ionicons/icons';
@@ -127,6 +126,7 @@ L.Marker.prototype.options.icon = defaultMarkerIcon;
   ]
 })
 export class HomePage implements OnInit {
+  appVersion = environment.appVersion;
   menuAbierto = false;
   seccionActual = 'moteles';
 
@@ -178,8 +178,7 @@ export class HomePage implements OnInit {
   private qrStream: MediaStream | null = null;
   private qrScanTimer: ReturnType<typeof setInterval> | null = null;
 
-  // Modo Discreto y Mini-mapa Admin
-  modoDiscreto = false;
+  // Mini-mapa Admin
   private mapaPickerAdmin: L.Map | null = null;
   private pickerMarkerAdmin: L.Marker | null = null;
 
@@ -304,7 +303,6 @@ export class HomePage implements OnInit {
       copyOutline,
       search,
       camera,
-      shieldCheckmark,
       heart,
       heartOutline
     });
@@ -360,12 +358,6 @@ export class HomePage implements OnInit {
 
   get precioPlanActual(): string {
     return this.planesDisponibles.find((p) => p.id === this.planSeleccionado)?.precio || this.motel?.precio || '';
-  }
-
-  toggleModoDiscreto() {
-    this.modoDiscreto = !this.modoDiscreto;
-    document.title = this.modoDiscreto ? 'Notas' : 'Motel Map';
-    this.cdr.markForCheck();
   }
 
   get reservasConfirmadasCount(): number {

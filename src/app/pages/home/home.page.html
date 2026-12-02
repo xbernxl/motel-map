@@ -6,19 +6,9 @@
       </button>
     </ion-buttons>
 
-    <ion-title class="app-title">{{ modoDiscreto ? 'Notas' : 'Motel Map' }}</ion-title>
+    <ion-title class="app-title">Motel Map</ion-title>
 
     <ion-buttons slot="end">
-      <button
-        type="button"
-        class="btn-discreto-header"
-        [class.activo]="modoDiscreto"
-        (click)="toggleModoDiscreto()"
-        [title]="modoDiscreto ? 'Desactivar Modo Discreto' : 'Activar Modo Discreto'">
-        <ion-icon [name]="modoDiscreto ? 'shield-checkmark' : 'eye-off'"></ion-icon>
-        <span class="discreto-txt">{{ modoDiscreto ? 'Discreto' : 'Ocultar' }}</span>
-      </button>
-
       <div class="user-menu-container">
         <button 
           id="user-profile-btn"
@@ -49,7 +39,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="page-content" [class.modo-discreto]="modoDiscreto">
+<ion-content class="page-content">
 
   @if (menuAbierto) {
     <div class="fondo-oscuro" (click)="cerrarMenu()"></div>
@@ -99,6 +89,11 @@
         <span>PERFIL</span>
       </button>
     </nav>
+
+    <div class="menu-version-footer">
+      <span>Motel Map</span>
+      <span class="version-pill">v{{ appVersion }}</span>
+    </div>
   </aside>
 
   <main class="content-container">
@@ -401,6 +396,10 @@
           <div class="perfil-dato-item">
             <span class="dato-label">Perfil</span>
             <span class="badge-rol">{{ usuario?.role || 'cliente' }}</span>
+          </div>
+          <div class="perfil-dato-item">
+            <span class="dato-label">Versión</span>
+            <span class="dato-valor">v{{ appVersion }}</span>
           </div>
         </div>
 

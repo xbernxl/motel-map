@@ -16,6 +16,7 @@ import {
   checkmarkCircle
 } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
   const clave = control.get('clave')?.value;
@@ -34,6 +35,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
   imports: [CommonModule, FormsModule, ReactiveFormsModule, IonContent, IonSpinner, IonIcon]
 })
 export class LoginPage implements OnInit {
+  appVersion = environment.appVersion;
   modo: 'login' | 'registro' = 'login';
 
   verClave = false;

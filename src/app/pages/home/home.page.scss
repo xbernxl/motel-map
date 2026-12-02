@@ -2961,71 +2961,8 @@ ion-modal.custom-qr-modal {
 
 
 /* =========================================================
-   MODO DISCRETO, KPIs DE RESERVAS Y MINI-MAPA ADMIN
+   KPIs DE RESERVAS Y MINI-MAPA ADMIN
    ========================================================= */
-
-.btn-discreto-header {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  margin-right: 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  ion-icon {
-    font-size: 1rem;
-  }
-
-  &:hover {
-    border-color: rgba(212, 175, 55, 0.45);
-    color: #f8fafc;
-  }
-
-  &.activo {
-    background: rgba(212, 175, 55, 0.2);
-    border-color: #d4af37;
-    color: #f5d061;
-  }
-
-  @media (max-width: 520px) {
-    .discreto-txt {
-      display: none;
-    }
-  }
-}
-
-.page-content.modo-discreto {
-  ::ng-deep .motel-img,
-  ::ng-deep .mini-card-img,
-  ::ng-deep .hero-img,
-  ::ng-deep .thumb-motel {
-    filter: blur(16px) brightness(0.65);
-    transition: filter 0.25s ease;
-  }
-
-  ::ng-deep .motel-title,
-  ::ng-deep .motel-description,
-  ::ng-deep .card-price-pill,
-  ::ng-deep .mini-card-title,
-  ::ng-deep .mini-card-price,
-  ::ng-deep .col-nombre {
-    filter: blur(5px);
-    transition: filter 0.2s ease;
-  }
-
-  ::ng-deep .motel-card:hover .motel-title,
-  ::ng-deep .motel-card:hover .card-price-pill,
-  ::ng-deep .mapa-mini-card:hover .mini-card-title {
-    filter: blur(0);
-  }
-}
 
 .reservas-kpi-grid {
   display: grid;
@@ -3367,5 +3304,33 @@ ion-modal.custom-qr-modal {
       color: #09090d !important;
       font-weight: 800 !important;
     }
+  }
+}
+
+
+/* Versión en menú lateral */
+.menu-lateral {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.menu-version-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+  color: #64748b;
+
+  .version-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(212, 175, 55, 0.14);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #f5d061;
+    font-weight: 700;
+    font-size: 0.74rem;
   }
 }
