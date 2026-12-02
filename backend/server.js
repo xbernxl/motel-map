@@ -317,7 +317,10 @@ app.post('/api/reservas/validar', requireAuth, requireAdmin, async (req, res) =>
     }
     return res.json({
       success: true,
-      message: 'Pase QR válido. Check-in confirmado.',
+      action: result.action,
+      message: result.action === 'checkout'
+        ? 'Check-out confirmado. Estadía finalizada.'
+        : 'Pase QR válido. Check-in confirmado.',
       data: result.reserva
     });
   } catch (error) {

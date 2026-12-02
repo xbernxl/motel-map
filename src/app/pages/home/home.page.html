@@ -330,7 +330,7 @@
                     </td>
                     <td style="text-align: right;" class="col-acciones">
                       <div class="acciones-wrap">
-                        @if (r.estado === 'Check-in' && !r.resena_enviada) {
+                        @if ((r.estado === 'Check-in' || r.estado === 'Check-out') && !r.resena_enviada) {
                           <button
                             type="button"
                             class="btn-accion-qr"
@@ -348,7 +348,7 @@
                             <ion-icon name="qr-code"></ion-icon>
                           </button>
                         }
-                        @if (r.estado !== 'Cancelada' && r.estado !== 'Check-in') {
+                        @if (r.estado !== 'Cancelada' && r.estado !== 'Check-in' && r.estado !== 'Check-out') {
                           <button 
                             type="button" 
                             class="btn-accion-cancelar" 

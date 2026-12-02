@@ -60,6 +60,20 @@ if (!store.usuarios.some(u => u.username === 'admin')) {
   saveData(store);
 }
 
+// Asegurar que todas las reservas existentes tengan codigo_qr
+let reservasActualizadas = false;
+if (Array.isArray(store.reservas)) {
+  store.reservas.forEach(r => {
+    if (!r.codigo_qr) {
+      r.codigo_qr = `MM-${String(r.id).padStart(6, '0')}`;
+      reservasActualizadas = true;
+    }
+  });
+  if (reservasActualizadas) {
+    saveData(store);
+  }
+}
+
 const db = {
   async query() {
     return [];
@@ -192,18 +206,27 @@ const db = {
 
   async validarReservaPorCodigo(codigo) {
     const norm = String(codigo || '').trim().toUpperCase();
-    const reserva = store.reservas.find(r => String(r.codigo_qr || '').toUpperCase() === norm);
+    const reserva = store.reservas.find(r => {
+      const qrCode = String(r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`).toUpperCase();
+      return qrCode === norm;
+    });
     if (!reserva) return { found: false };
     if (reserva.estado === 'Cancelada') {
       return { found: true, valid: false, reason: 'La reserva fue cancelada.', reserva };
     }
+    if (reserva.estado === 'Check-out') {
+      return { found: true, valid: false, reason: 'Esta reserva ya completó su Check-in y Check-out.', reserva };
+    }
     if (reserva.estado === 'Check-in') {
-      return { found: true, valid: false, reason: 'Este pase QR ya fue utilizado.', reserva };
+      reserva.estado = 'Check-out';
+      reserva.checkout_en = new Date().toISOString();
+      saveData(store);
+      return { found: true, valid: true, action: 'checkout', reserva };
     }
     reserva.estado = 'Check-in';
     reserva.checkin_en = new Date().toISOString();
     saveData(store);
-    return { found: true, valid: true, reserva };
+    return { found: true, valid: true, action: 'checkin', reserva };
   },
 
   async cancelReserva(id) {
@@ -233,13 +256,21 @@ const db = {
   async getReservasByUser(usuarioId) {
     return store.reservas
       .filter(r => r.usuario_id === Number(usuarioId))
-      .map(r => ({ ...r, estado: r.estado || 'Confirmada' }))
+      .map(r => ({
+        ...r,
+        estado: r.estado || 'Confirmada',
+        codigo_qr: r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`
+      }))
       .sort((a, b) => b.id - a.id);
   },
 
   async getAllReservas() {
     return [...store.reservas]
-      .map(r => ({ ...r, estado: r.estado || 'Confirmada' }))
+      .map(r => ({
+        ...r,
+        estado: r.estado || 'Confirmada',
+        codigo_qr: r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`
+      }))
       .sort((a, b) => b.id - a.id);
   },
 
@@ -264,7 +295,7 @@ const db = {
     if (Number(reserva.usuario_id) !== Number(usuario_id)) {
       return { ok: false, status: 403, message: 'No puedes calificar una reserva de otro usuario.' };
     }
-    if (reserva.estado !== 'Check-in') {
+    if (reserva.estado !== 'Check-in' && reserva.estado !== 'Check-out') {
       return { ok: false, status: 409, message: 'Solo puedes calificar después de realizar el Check-in.' };
     }
     if (reserva.resena_enviada) {

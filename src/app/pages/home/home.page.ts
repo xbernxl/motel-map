@@ -468,7 +468,7 @@ export class HomePage implements OnInit {
       this.cdr.markForCheck();
       await this.mostrarAlerta({
         tipo: 'success',
-        titulo: 'Check-in Confirmado',
+        titulo: res.data?.estado === 'Check-out' ? 'Check-out Confirmado' : 'Check-in Confirmado',
         subtitulo: res.data?.motel_nombre || codigo,
         mensaje: `${res.message} (${res.data?.fecha || ''} ${res.data?.hora || ''})`,
         textoBoton: 'Excelente'
