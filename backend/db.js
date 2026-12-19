@@ -1,330 +1,428 @@
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
+const mysql = require('mysql2/promise');
 const { hashPassword } = require('./security');
 
-const SEED_FILE = path.resolve(__dirname, 'data.json');
-const DATA_FILE = process.env.VERCEL
-  ? path.resolve('/tmp', 'data.json')
-  : SEED_FILE;
-
-const INITIAL_DATA = {
-  usuarios: [
-    { id: 1, username: 'admin', password: 'admin', nombre: 'Administrador', rol: 'admin' }
-  ],
-  moteles: [
-    { id: 1, nombre: 'Motel Las Palmas', direccion: 'Av. Principal #123, Sector Norte', descripcion: 'Ambiente privado con jacuzzi, luces tenues y servicio a la habitación 24 horas.', precio: '$45.000 / noche', imagen: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80', estrellas: '4.8', lat: 4.6750, lon: -74.0550 },
-    { id: 2, nombre: 'Motel El Paraíso', direccion: 'Calle 45 #78-20, Zona Rosa', descripcion: 'Suites temáticas de lujo con sauna, hidromasaje y máxima discreción.', precio: '$55.000 / noche', imagen: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80', estrellas: '4.9', lat: 4.6620, lon: -74.0580 },
-    { id: 3, nombre: 'Motel Suite Real', direccion: 'Km 5 Vía al Mar, Sector Campestre', descripcion: 'Espacios modernos y confortables con estacionamiento privado cubierto.', precio: '$40.000 / noche', imagen: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80', estrellas: '4.7', lat: 4.6480, lon: -74.0620 }
-  ],
-  reservas: []
+const DB_CONFIG = {
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || 'xbernxl',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_DATABASE || 'motel_map',
+  waitForConnections: true,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 5),
+  queueLimit: 0,
+  charset: 'utf8mb4'
 };
 
-function loadData() {
-  try {
-    if (!fs.existsSync(DATA_FILE)) {
-      let initial = INITIAL_DATA;
-      try {
-        initial = require('./data.json');
-      } catch (_) {
-        if (fs.existsSync(SEED_FILE)) {
-          try {
-            initial = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
-          } catch (_) {}
-        }
+const pool = mysql.createPool(DB_CONFIG);
+
+const DEFAULT_IMAGE =
+  'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80';
+const DEFAULT_AMENIDADES = ['parqueadero', '24h', 'wifi'];
+
+function parseAmenidades(raw) {
+  if (Array.isArray(raw)) {
+    return raw.length > 0 ? raw : [...DEFAULT_AMENIDADES];
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
       }
-      try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), 'utf-8');
-      } catch (_) {}
-      return JSON.parse(JSON.stringify(initial));
+    } catch (_) {
+      // Fallback below
     }
-    const content = fs.readFileSync(DATA_FILE, 'utf-8');
-    return JSON.parse(content);
-  } catch (err) {
-    return JSON.parse(JSON.stringify(INITIAL_DATA));
   }
+  return [...DEFAULT_AMENIDADES];
 }
 
-function saveData(data) {
-  try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('[DB] Error guardando data:', err.message);
-  }
+function formatMotel(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    nombre: row.nombre,
+    direccion: row.direccion,
+    descripcion: row.descripcion || '',
+    precio: row.precio || '',
+    imagen: row.imagen || DEFAULT_IMAGE,
+    estrellas: row.estrellas ? String(row.estrellas) : '4.8',
+    lat: Number(row.lat),
+    lon: Number(row.lon),
+    activo: Boolean(row.activo),
+    amenidades: parseAmenidades(row.amenidades)
+  };
 }
 
-let store = loadData();
-
-if (!store.usuarios.some(u => u.username === 'admin')) {
-  store.usuarios.push({ id: 1, username: 'admin', password: 'admin', nombre: 'Administrador', rol: 'admin' });
-  saveData(store);
+function formatReserva(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    motel_id: row.motel_id,
+    usuario_id: row.usuario_id,
+    fecha: row.fecha,
+    hora: row.hora,
+    plan: row.plan || 'noche',
+    estado: row.estado || 'Confirmada',
+    codigo_qr: row.codigo_qr || `MM-${String(row.id).padStart(6, '0')}`,
+    creado_en: row.creado_en instanceof Date ? row.creado_en.toISOString() : row.creado_en,
+    checkin_en: row.checkin_en instanceof Date ? row.checkin_en.toISOString() : row.checkin_en || undefined,
+    checkout_en: row.checkout_en instanceof Date ? row.checkout_en.toISOString() : row.checkout_en || undefined,
+    motel_nombre: row.motel_nombre || '',
+    direccion: row.direccion || '',
+    precio: row.precio || '',
+    imagen: row.imagen || '',
+    resena_enviada: Boolean(row.resena_enviada)
+  };
 }
 
-// Asegurar que todas las reservas existentes tengan codigo_qr
-let reservasActualizadas = false;
-if (Array.isArray(store.reservas)) {
-  store.reservas.forEach(r => {
-    if (!r.codigo_qr) {
-      r.codigo_qr = `MM-${String(r.id).padStart(6, '0')}`;
-      reservasActualizadas = true;
-    }
-  });
-  if (reservasActualizadas) {
-    saveData(store);
-  }
+function formatResena(row) {
+  return {
+    id: row.id,
+    motel_id: row.motel_id,
+    estrellas: Number(row.estrellas),
+    comentario: row.comentario || '',
+    creado_en: row.creado_en instanceof Date ? row.creado_en.toISOString() : row.creado_en
+  };
 }
 
 const db = {
-  async query() {
-    return [];
+  pool,
+
+  async query(sql, params = []) {
+    const [rows] = await pool.execute(sql, params);
+    return rows;
   },
 
   async healthCheck() {
-    return { provider: 'local', target: 'storage' };
+    await pool.query('SELECT 1');
+    return {
+      provider: 'mariadb',
+      target: `${DB_CONFIG.host}:${DB_CONFIG.port}/${DB_CONFIG.database}`
+    };
   },
 
   async findUserByUsername(username) {
     const trimmed = (username || '').trim().toLowerCase();
-    const user = store.usuarios.find(u => u.username.toLowerCase() === trimmed);
-    return user || null;
+    const [rows] = await pool.execute(
+      'SELECT id, username, password, nombre, rol FROM usuarios WHERE LOWER(username) = ? LIMIT 1',
+      [trimmed]
+    );
+    return rows[0] || null;
   },
 
   async createUser({ username, password, name, role = 'cliente' }) {
     const trimmedUser = (username || '').trim().toLowerCase();
     const trimmedPass = (password || '').trim();
     const trimmedName = (name || '').trim();
+    const hashed = hashPassword(trimmedPass);
 
-    const newId = store.usuarios.length ? Math.max(...store.usuarios.map(u => u.id)) + 1 : 1;
-    const nuevoUsuario = {
-      id: newId,
-      username: trimmedUser,
-      password: hashPassword(trimmedPass),
-      nombre: trimmedName,
-      rol: role
-    };
-
-    store.usuarios.push(nuevoUsuario);
-    saveData(store);
-    return { insertId: newId };
+    const [result] = await pool.execute(
+      'INSERT INTO usuarios (username, password, nombre, rol) VALUES (?, ?, ?, ?)',
+      [trimmedUser, hashed, trimmedName, role]
+    );
+    return { insertId: result.insertId };
   },
 
   async updateUserPassword(userId, newPassword) {
     const trimmedPass = (newPassword || '').trim();
-    const user = store.usuarios.find(u => u.id === Number(userId));
-    if (user) {
-      user.password = hashPassword(trimmedPass);
-      saveData(store);
-      return { affectedRows: 1 };
-    }
-    return { affectedRows: 0 };
+    const hashed = hashPassword(trimmedPass);
+
+    const [result] = await pool.execute(
+      'UPDATE usuarios SET password = ? WHERE id = ?',
+      [hashed, Number(userId)]
+    );
+    return { affectedRows: result.affectedRows };
   },
 
   async getMoteles() {
-    return store.moteles.map(m => ({
-      ...m,
-      amenidades: Array.isArray(m.amenidades) && m.amenidades.length > 0
-        ? m.amenidades
-        : ['parqueadero', '24h', 'wifi']
-    }));
+    const [rows] = await pool.execute('SELECT * FROM moteles ORDER BY id ASC');
+    return rows.map(formatMotel);
   },
 
-  async createMotel({ nombre, direccion, descripcion, precio, imagen, estrellas = '4.8', lat = 4.675, lon = -74.055, activo = true, amenidades = [] }) {
-    const newId = store.moteles.length ? Math.max(...store.moteles.map(m => m.id)) + 1 : 1;
-    const nuevoMotel = {
-      id: newId,
-      nombre: (nombre || '').trim(),
-      direccion: (direccion || '').trim(),
-      descripcion: (descripcion || '').trim(),
-      precio: (precio || '').trim(),
-      imagen: (imagen || '').trim() || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
-      estrellas: estrellas ? String(estrellas) : '4.8',
-      lat: Number(lat) || 4.675,
-      lon: Number(lon) || -74.055,
-      activo: activo !== false,
-      amenidades: Array.isArray(amenidades) ? amenidades : []
-    };
-    store.moteles.push(nuevoMotel);
-    saveData(store);
-    return nuevoMotel;
+  async getMotelById(id) {
+    const [rows] = await pool.execute('SELECT * FROM moteles WHERE id = ? LIMIT 1', [Number(id)]);
+    return formatMotel(rows[0]);
+  },
+
+  async createMotel({
+    nombre,
+    direccion,
+    descripcion,
+    precio,
+    imagen,
+    estrellas = '4.8',
+    lat = 4.675,
+    lon = -74.055,
+    activo = true,
+    amenidades = []
+  }) {
+    const cleanAmenidades = Array.isArray(amenidades) ? amenidades : [];
+    const [result] = await pool.execute(
+      `INSERT INTO moteles
+        (nombre, direccion, descripcion, precio, imagen, estrellas, lat, lon, activo, amenidades)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        (nombre || '').trim(),
+        (direccion || '').trim(),
+        (descripcion || '').trim(),
+        (precio || '').trim(),
+        (imagen || '').trim() || DEFAULT_IMAGE,
+        estrellas ? String(estrellas) : '4.8',
+        Number(lat) || 4.675,
+        Number(lon) || -74.055,
+        activo !== false ? 1 : 0,
+        JSON.stringify(cleanAmenidades)
+      ]
+    );
+    return this.getMotelById(result.insertId);
   },
 
   async toggleMotelActivo(id) {
-    const motel = store.moteles.find(m => m.id === Number(id));
-    if (motel) {
-      motel.activo = motel.activo === false ? true : false;
-      saveData(store);
-      return motel;
-    }
-    return null;
+    const existing = await this.getMotelById(id);
+    if (!existing) return null;
+    const nextActivo = existing.activo ? 0 : 1;
+    await pool.execute('UPDATE moteles SET activo = ? WHERE id = ?', [nextActivo, Number(id)]);
+    return this.getMotelById(id);
   },
 
   async updateMotel(id, data) {
-    const motel = store.moteles.find(m => m.id === Number(id));
-    if (motel) {
-      Object.assign(motel, data);
-      saveData(store);
-      return motel;
+    const existing = await this.getMotelById(id);
+    if (!existing) return null;
+
+    const allowedFields = [
+      'nombre',
+      'direccion',
+      'descripcion',
+      'precio',
+      'imagen',
+      'estrellas',
+      'lat',
+      'lon',
+      'activo',
+      'amenidades'
+    ];
+
+    const updates = [];
+    const values = [];
+
+    for (const field of allowedFields) {
+      if (data[field] === undefined) continue;
+      if (field === 'activo') {
+        updates.push('activo = ?');
+        values.push(data.activo ? 1 : 0);
+      } else if (field === 'amenidades') {
+        updates.push('amenidades = ?');
+        values.push(JSON.stringify(Array.isArray(data.amenidades) ? data.amenidades : []));
+      } else if (field === 'lat' || field === 'lon') {
+        updates.push(`${field} = ?`);
+        values.push(Number(data[field]));
+      } else if (field === 'estrellas') {
+        updates.push('estrellas = ?');
+        values.push(String(data[field]));
+      } else {
+        updates.push(`${field} = ?`);
+        values.push(typeof data[field] === 'string' ? data[field].trim() : data[field]);
+      }
     }
-    return null;
+
+    if (updates.length > 0) {
+      values.push(Number(id));
+      await pool.execute(`UPDATE moteles SET ${updates.join(', ')} WHERE id = ?`, values);
+    }
+
+    return this.getMotelById(id);
   },
 
   async deleteMotel(id) {
-    const index = store.moteles.findIndex(m => m.id === Number(id));
-    if (index !== -1) {
-      const deleted = store.moteles.splice(index, 1);
-      saveData(store);
-      return deleted[0];
-    }
-    return null;
+    const existing = await this.getMotelById(id);
+    if (!existing) return null;
+    await pool.execute('DELETE FROM moteles WHERE id = ?', [Number(id)]);
+    return existing;
   },
 
   async createReserva({ motel_id, usuario_id, fecha, hora, plan = 'noche', precio }) {
-    const newId = store.reservas.length ? Math.max(...store.reservas.map(r => r.id)) + 1 : 1;
-    const motel = store.moteles.find(m => m.id === Number(motel_id));
+    const motel = await this.getMotelById(motel_id);
     const codigo_qr = `MM-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-    const nuevaReserva = {
-      id: newId,
-      motel_id: Number(motel_id),
-      usuario_id: Number(usuario_id),
-      fecha,
-      hora,
-      plan,
-      estado: 'Confirmada',
-      codigo_qr,
-      creado_en: new Date().toISOString(),
-      motel_nombre: motel ? motel.nombre : '',
-      direccion: motel ? motel.direccion : '',
-      precio: precio || (motel ? motel.precio : ''),
-      imagen: motel ? motel.imagen : ''
-    };
+    const motelNombre = motel ? motel.nombre : '';
+    const direccion = motel ? motel.direccion : '';
+    const precioFinal = precio || (motel ? motel.precio : '');
+    const imagen = motel ? motel.imagen : '';
 
-    store.reservas.push(nuevaReserva);
-    saveData(store);
-    return { insertId: newId, codigo_qr, reserva: nuevaReserva };
+    const [result] = await pool.execute(
+      `INSERT INTO reservas
+        (motel_id, usuario_id, fecha, hora, plan, estado, codigo_qr, motel_nombre, direccion, precio, imagen)
+       VALUES (?, ?, ?, ?, ?, 'Confirmada', ?, ?, ?, ?, ?)`,
+      [
+        motel ? Number(motel_id) : null,
+        Number(usuario_id),
+        String(fecha),
+        String(hora),
+        String(plan || 'noche'),
+        codigo_qr,
+        motelNombre,
+        direccion,
+        precioFinal,
+        imagen
+      ]
+    );
+
+    const reserva = await this.getReservaById(result.insertId);
+    return { insertId: result.insertId, codigo_qr, reserva };
   },
 
   async validarReservaPorCodigo(codigo) {
     const norm = String(codigo || '').trim().toUpperCase();
-    const reserva = store.reservas.find(r => {
-      const qrCode = String(r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`).toUpperCase();
-      return qrCode === norm;
-    });
-    if (!reserva) return { found: false };
+    const [rows] = await pool.execute(
+      'SELECT * FROM reservas WHERE UPPER(codigo_qr) = ? LIMIT 1',
+      [norm]
+    );
+    if (!rows.length) return { found: false };
+
+    const reserva = formatReserva(rows[0]);
     if (reserva.estado === 'Cancelada') {
       return { found: true, valid: false, reason: 'La reserva fue cancelada.', reserva };
     }
     if (reserva.estado === 'Check-out') {
-      return { found: true, valid: false, reason: 'Esta reserva ya completó su Check-in y Check-out.', reserva };
+      return {
+        found: true,
+        valid: false,
+        reason: 'Esta reserva ya completó su Check-in y Check-out.',
+        reserva
+      };
     }
+
     if (reserva.estado === 'Check-in') {
-      reserva.estado = 'Check-out';
-      reserva.checkout_en = new Date().toISOString();
-      saveData(store);
-      return { found: true, valid: true, action: 'checkout', reserva };
+      await pool.execute(
+        "UPDATE reservas SET estado = 'Check-out', checkout_en = NOW() WHERE id = ?",
+        [reserva.id]
+      );
+      const updated = await this.getReservaById(reserva.id);
+      return { found: true, valid: true, action: 'checkout', reserva: updated };
     }
-    reserva.estado = 'Check-in';
-    reserva.checkin_en = new Date().toISOString();
-    saveData(store);
-    return { found: true, valid: true, action: 'checkin', reserva };
+
+    await pool.execute(
+      "UPDATE reservas SET estado = 'Check-in', checkin_en = NOW() WHERE id = ?",
+      [reserva.id]
+    );
+    const updated = await this.getReservaById(reserva.id);
+    return { found: true, valid: true, action: 'checkin', reserva: updated };
   },
 
   async cancelReserva(id) {
-    const reserva = store.reservas.find(r => r.id === Number(id));
-    if (reserva) {
-      reserva.estado = 'Cancelada';
-      saveData(store);
-      return reserva;
-    }
-    return null;
+    const existing = await this.getReservaById(id);
+    if (!existing) return null;
+    await pool.execute("UPDATE reservas SET estado = 'Cancelada' WHERE id = ?", [Number(id)]);
+    return this.getReservaById(id);
   },
 
   async deleteReserva(id) {
-    const index = store.reservas.findIndex(r => r.id === Number(id));
-    if (index !== -1) {
-      const deleted = store.reservas.splice(index, 1);
-      saveData(store);
-      return deleted[0];
-    }
-    return null;
+    const existing = await this.getReservaById(id);
+    if (!existing) return null;
+    await pool.execute('DELETE FROM reservas WHERE id = ?', [Number(id)]);
+    return existing;
   },
 
   async getReservaById(id) {
-    return store.reservas.find(r => r.id === Number(id)) || null;
+    const [rows] = await pool.execute('SELECT * FROM reservas WHERE id = ? LIMIT 1', [Number(id)]);
+    return formatReserva(rows[0]);
   },
 
   async getReservasByUser(usuarioId) {
-    return store.reservas
-      .filter(r => r.usuario_id === Number(usuarioId))
-      .map(r => ({
-        ...r,
-        estado: r.estado || 'Confirmada',
-        codigo_qr: r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`
-      }))
-      .sort((a, b) => b.id - a.id);
+    const [rows] = await pool.execute(
+      'SELECT * FROM reservas WHERE usuario_id = ? ORDER BY id DESC',
+      [Number(usuarioId)]
+    );
+    return rows.map(formatReserva);
   },
 
   async getAllReservas() {
-    return [...store.reservas]
-      .map(r => ({
-        ...r,
-        estado: r.estado || 'Confirmada',
-        codigo_qr: r.codigo_qr || `MM-${String(r.id).padStart(6, '0')}`
-      }))
-      .sort((a, b) => b.id - a.id);
+    const [rows] = await pool.execute('SELECT * FROM reservas ORDER BY id DESC');
+    return rows.map(formatReserva);
   },
 
   async getResenasByMotel(motelId) {
-    if (!Array.isArray(store.resenas)) store.resenas = [];
-    return store.resenas
-      .filter(r => Number(r.motel_id) === Number(motelId))
-      .sort((a, b) => b.id - a.id)
-      .map(({ id, motel_id, estrellas, comentario, creado_en }) => ({
-        id,
-        motel_id,
-        estrellas,
-        comentario,
-        creado_en
-      }));
+    const [rows] = await pool.execute(
+      'SELECT id, motel_id, estrellas, comentario, creado_en FROM resenas WHERE motel_id = ? ORDER BY id DESC',
+      [Number(motelId)]
+    );
+    return rows.map(formatResena);
   },
 
   async createResena({ reserva_id, usuario_id, estrellas, comentario }) {
-    if (!Array.isArray(store.resenas)) store.resenas = [];
-    const reserva = store.reservas.find(r => r.id === Number(reserva_id));
-    if (!reserva) return { ok: false, status: 404, message: 'Reserva no encontrada.' };
-    if (Number(reserva.usuario_id) !== Number(usuario_id)) {
-      return { ok: false, status: 403, message: 'No puedes calificar una reserva de otro usuario.' };
-    }
-    if (reserva.estado !== 'Check-in' && reserva.estado !== 'Check-out') {
-      return { ok: false, status: 409, message: 'Solo puedes calificar después de realizar el Check-in.' };
-    }
-    if (reserva.resena_enviada) {
-      return { ok: false, status: 409, message: 'Ya enviaste una reseña para esta reserva.' };
-    }
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
 
-    const stars = Math.min(5, Math.max(1, Math.round(Number(estrellas) || 5)));
-    const newId = store.resenas.length ? Math.max(...store.resenas.map(r => r.id)) + 1 : 1;
-    const nuevaResena = {
-      id: newId,
-      motel_id: Number(reserva.motel_id),
-      reserva_id: Number(reserva.id),
-      estrellas: stars,
-      comentario: String(comentario || '').trim().slice(0, 300),
-      creado_en: new Date().toISOString()
-    };
+      const [resRows] = await conn.execute(
+        'SELECT * FROM reservas WHERE id = ? FOR UPDATE',
+        [Number(reserva_id)]
+      );
+      if (!resRows.length) {
+        await conn.rollback();
+        return { ok: false, status: 404, message: 'Reserva no encontrada.' };
+      }
 
-    store.resenas.push(nuevaResena);
-    reserva.resena_enviada = true;
+      const reserva = resRows[0];
+      if (Number(reserva.usuario_id) !== Number(usuario_id)) {
+        await conn.rollback();
+        return { ok: false, status: 403, message: 'No puedes calificar una reserva de otro usuario.' };
+      }
+      if (reserva.estado !== 'Check-in' && reserva.estado !== 'Check-out') {
+        await conn.rollback();
+        return { ok: false, status: 409, message: 'Solo puedes calificar después de realizar el Check-in.' };
+      }
+      if (reserva.resena_enviada) {
+        await conn.rollback();
+        return { ok: false, status: 409, message: 'Ya enviaste una reseña para esta reserva.' };
+      }
+      if (!reserva.motel_id) {
+        await conn.rollback();
+        return { ok: false, status: 404, message: 'El motel asociado ya no existe.' };
+      }
 
-    const motel = store.moteles.find(m => m.id === Number(reserva.motel_id));
-    if (motel) {
-      const motelResenas = store.resenas.filter(r => Number(r.motel_id) === Number(motel.id));
-      const suma = motelResenas.reduce((acc, r) => acc + Number(r.estrellas), 0);
-      motel.estrellas = (suma / motelResenas.length).toFixed(1);
+      const stars = Math.min(5, Math.max(1, Math.round(Number(estrellas) || 5)));
+      const cleanComment = String(comentario || '').trim().slice(0, 300);
+
+      const [insertRes] = await conn.execute(
+        'INSERT INTO resenas (motel_id, reserva_id, estrellas, comentario) VALUES (?, ?, ?, ?)',
+        [Number(reserva.motel_id), Number(reserva.id), stars, cleanComment]
+      );
+
+      await conn.execute(
+        'UPDATE reservas SET resena_enviada = 1 WHERE id = ?',
+        [Number(reserva.id)]
+      );
+
+      const [avgRows] = await conn.execute(
+        'SELECT AVG(estrellas) AS promedio FROM resenas WHERE motel_id = ?',
+        [Number(reserva.motel_id)]
+      );
+      const avgStr = Number(avgRows[0]?.promedio || stars).toFixed(1);
+
+      await conn.execute(
+        'UPDATE moteles SET estrellas = ? WHERE id = ?',
+        [avgStr, Number(reserva.motel_id)]
+      );
+
+      const [createdRows] = await conn.execute(
+        'SELECT id, motel_id, estrellas, comentario, creado_en FROM resenas WHERE id = ?',
+        [insertRes.insertId]
+      );
+
+      await conn.commit();
+      return {
+        ok: true,
+        resena: formatResena(createdRows[0]),
+        estrellas: avgStr
+      };
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
     }
-
-    saveData(store);
-    return { ok: true, resena: nuevaResena, estrellas: motel ? motel.estrellas : String(stars) };
   }
 };
 

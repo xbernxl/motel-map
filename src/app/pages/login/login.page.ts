@@ -16,6 +16,7 @@ import {
   checkmarkCircle
 } from 'ionicons/icons';
 import { AuthService } from '../../services/auth.service';
+import { ThemePickerComponent } from '../../components/theme-picker/theme-picker.component';
 import { environment } from '../../../environments/environment';
 
 function passwordsMatchValidator(control: AbstractControl): ValidationErrors | null {
@@ -32,7 +33,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, IonContent, IonSpinner, IonIcon]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, IonContent, IonSpinner, IonIcon, ThemePickerComponent]
 })
 export class LoginPage implements OnInit {
   appVersion = environment.appVersion;

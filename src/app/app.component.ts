@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
 import { LoadingComponent } from './components/loading/loading.component';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -9,5 +10,9 @@ import { LoadingComponent } from './components/loading/loading.component';
   imports: [IonApp, IonRouterOutlet, LoadingComponent],
 })
 export class AppComponent {
-  constructor() {}
+  private themeService = inject(ThemeService);
+
+  constructor() {
+    this.themeService.init();
+  }
 }

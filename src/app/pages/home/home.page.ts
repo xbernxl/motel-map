@@ -83,6 +83,7 @@ export interface CustomAlertConfig {
   resolve?: (value: boolean) => void;
 }
 import { MotelCardComponent } from '../../components/motel-card/motel-card.component';
+import { ThemePickerComponent } from '../../components/theme-picker/theme-picker.component';
 import { Motel } from '../../interface/motel.interface';
 import { Reserva } from '../../interface/reserva.interface';
 import { MotelService } from '../../services/motel.service';
@@ -122,7 +123,8 @@ L.Marker.prototype.options.icon = defaultMarkerIcon;
     IonModal,
     IonPopover,
     IonSpinner,
-    MotelCardComponent
+    MotelCardComponent,
+    ThemePickerComponent
   ]
 })
 export class HomePage implements OnInit {

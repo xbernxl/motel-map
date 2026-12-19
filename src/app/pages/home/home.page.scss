@@ -2083,430 +2083,260 @@ ion-modal.custom-admin-modal {
 
 
 /* =========================================================
-   DARK LUXURY THEME & MAP CAROUSEL OVERRIDES
+   BOUTIQUE NOCTURNE THEME — DYNAMIC THEME SYSTEM
    ========================================================= */
 
 .page-content {
-  --background: #09090d;
-  background: radial-gradient(circle at 15% 0%, rgba(212, 175, 55, 0.08), transparent 40%),
-              #09090d;
-  color: #f8fafc;
+  --background: var(--mm-bg);
+  background:
+    radial-gradient(ellipse 65% 35% at 15% 0%, var(--mm-accent-soft), transparent 60%),
+    var(--mm-bg);
+  color: var(--mm-ink);
 }
 
+.content-container {
+  max-width: 1320px;
+  padding: 32px 24px 48px;
+}
+
+.toolbar-right-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* --- Barra superior --- */
 .main-toolbar {
-  --background: rgba(12, 12, 18, 0.94);
-  --color: #f8fafc;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-  backdrop-filter: blur(12px);
+  --background: var(--mm-toolbar-bg);
+  --color: var(--mm-ink);
+  border-bottom: 1px solid var(--mm-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  .btn-menu {
+    color: var(--mm-ink);
+    border-radius: 10px;
+
+    &:hover {
+      background: var(--mm-row-hover);
+    }
+  }
 
   .app-title {
-    background: linear-gradient(135deg, #f8fafc 30%, #f5d061 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    letter-spacing: 0.6px;
+    font-family: var(--mm-font-display);
+    font-weight: 600;
+    font-size: 1.55rem;
+    letter-spacing: 0.4px;
+    color: var(--mm-ink);
+    background: none;
+    -webkit-text-fill-color: var(--mm-ink);
   }
 
-  .user-profile-btn .user-avatar-wrap {
-    background: rgba(212, 175, 55, 0.16);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    color: #f5d061;
+  .user-profile-btn {
+    border-radius: 999px;
+    padding: 4px 6px 4px 12px;
+    border: 1px solid var(--mm-border);
+    background: var(--mm-surface);
+    color: var(--mm-ink);
+
+    &:hover,
+    &:focus {
+      background: var(--mm-surface-elevated);
+      border-color: var(--mm-border-strong);
+    }
+
+    .user-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--mm-ink);
+      letter-spacing: 0.3px;
+      text-transform: none;
+    }
+
+    .user-avatar-wrap {
+      width: 30px;
+      height: 30px;
+      background: var(--mm-accent-soft);
+      border: 1px solid var(--mm-border-strong);
+      color: var(--mm-accent);
+
+      ion-icon {
+        font-size: 1rem;
+      }
+    }
   }
+}
+
+/* --- Popover de usuario --- */
+ion-popover.user-popover-custom {
+  --background: var(--mm-surface);
+  --box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  --border-radius: 14px;
+  --width: 190px;
+
+  &::part(content) {
+    border-radius: 14px;
+    border: 1px solid var(--mm-border);
+    padding: 6px;
+    background: var(--mm-surface);
+  }
+}
+
+.dropdown-item {
+  color: var(--mm-ink);
+  border-radius: 10px;
+  font-size: 0.88rem;
+
+  .item-icon {
+    color: var(--mm-muted);
+  }
+
+  &.item-logout {
+    color: #e11d48;
+
+    .item-icon {
+      color: #e11d48;
+    }
+
+    &:hover {
+      background: rgba(225, 29, 72, 0.12);
+    }
+  }
+}
+
+/* --- Menú lateral --- */
+.fondo-oscuro {
+  background: rgba(8, 6, 10, 0.58);
+  backdrop-filter: blur(4px);
 }
 
 .menu-lateral {
-  background: #101018;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--mm-sidebar-bg);
+  border-right: 1px solid var(--mm-border);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.32);
 
-  .opcion-menu {
-    color: #94a3b8;
+  .lista-opciones {
+    padding: 20px 14px;
+    gap: 6px;
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-    }
+    .opcion-menu {
+      position: relative;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.45px;
+      color: var(--mm-muted);
+      border: 1px solid transparent;
 
-    &.activa {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.06));
-      color: #f5d061;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      ion-icon {
+        font-size: 1.15rem;
+        color: var(--mm-subtle);
+      }
+
+      &:hover {
+        background: var(--mm-row-hover);
+        color: var(--mm-ink);
+
+        ion-icon {
+          color: var(--mm-accent);
+        }
+      }
+
+      &.activa {
+        background: var(--mm-surface-elevated);
+        color: var(--mm-ink);
+        border-color: var(--mm-border-strong);
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 22%;
+          bottom: 22%;
+          width: 3px;
+          border-radius: 0 3px 3px 0;
+          background: var(--mm-accent);
+        }
+
+        ion-icon {
+          color: var(--mm-accent);
+        }
+      }
     }
   }
 }
 
+.menu-version-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-top: 1px solid var(--mm-border);
+  font-size: 0.78rem;
+  color: var(--mm-subtle);
+
+  .version-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--mm-accent-soft);
+    border: 1px solid var(--mm-border-strong);
+    color: var(--mm-accent);
+    font-weight: 600;
+    font-size: 0.72rem;
+  }
+}
+
+/* --- Cabeceras de sección --- */
 .header-section {
+  margin-bottom: 24px;
+
   .page-title {
-    color: #f8fafc;
+    font-family: var(--mm-font-display);
+    font-size: 2.35rem;
+    font-weight: 600;
+    color: var(--mm-ink);
+    letter-spacing: 0.1px;
+    line-height: 1.1;
+    margin: 0 0 6px;
   }
 
   .page-subtitle {
-    color: #94a3b8;
+    font-size: 0.94rem;
+    color: var(--mm-muted);
+    line-height: 1.5;
   }
 }
 
-.tarjeta-seccion {
-  background: #14141e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-
-  h2 {
-    color: #f8fafc;
-  }
-
-  p {
-    color: #94a3b8;
-  }
-
-  .icono-destacado {
-    color: #d4af37;
-  }
-
-  .btn-negro {
-    background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
-    color: #09090d;
-    font-weight: 800;
-  }
-}
-
-.tabla-contenedor {
-  background: #14141e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-}
-
-.tabla-reservas {
-  color: #e2e8f0;
-
-  thead th {
-    background: #1a1a27;
-    color: #f5d061;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  }
-
-  tbody tr {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.03);
-    }
-  }
-
-  .col-nombre,
-  .motel-admin-nombre {
-    color: #f8fafc;
-  }
-
-  .col-dir,
-  .motel-admin-dir,
-  .col-fecha {
-    color: #94a3b8;
-  }
-}
-
-.perfil-cambio-clave-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-
-  h3,
-  label {
-    color: #f8fafc;
-  }
-
-  .input-perfil {
-    background: #0d0d14;
-    border-color: rgba(255, 255, 255, 0.12);
-    color: #f8fafc;
-  }
-
-  .btn-cambiar-clave {
-    background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
-    color: #09090d;
-    font-weight: 800;
-  }
-}
-
-.modal-card-wrapper,
-.admin-modal-card {
-  background: #14141e;
-  color: #f8fafc;
-  border: 1px solid rgba(212, 175, 55, 0.22);
-
-  .modal-title,
-  .admin-modal-title,
-  .desc-label,
-  .campo-label,
-  .campo-admin label,
-  .form-section-label {
-    color: #f8fafc;
-  }
-
-  .modal-location,
-  .desc-text,
-  .admin-modal-subtitle {
-    color: #cbd5e1;
-  }
-
-  .modal-description-box,
-  .reserva-inline-box,
-  .ubicacion-mapa-box {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .campo-input {
-    background: #0d0d14;
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #f8fafc;
-  }
-
-  .btn-reserve-action,
-  .btn-guardar-admin {
-    background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%);
-    color: #09090d;
-    font-weight: 800;
-  }
-}
-
-.custom-alert-card {
-  background: #14141e;
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  color: #f8fafc;
-
-  .alerta-titulo {
-    color: #f8fafc;
-  }
-
-  .alerta-mensaje,
-  .alerta-subtitulo {
-    color: #cbd5e1;
-  }
-}
-
-/* --- Mapa Cerca de Mí Dark Luxury & Carrusel --- */
-.seccion-mapa-cerca {
-  .radio-filtros {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .btn-radio-chip {
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.04);
-    color: #cbd5e1;
-    font-size: 0.84rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      border-color: rgba(212, 175, 55, 0.5);
-      color: #f8fafc;
-    }
-
-    &.activo {
-      background: linear-gradient(135deg, #d4af37, #b8891e);
-      border-color: transparent;
-      color: #09090d;
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
-    }
-  }
-
-  .mapa-wrapper {
-    border: 1px solid rgba(212, 175, 55, 0.22);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    background: #09090d;
-
-    .mapa-canvas {
-      height: 540px;
-
-      ::ng-deep .leaflet-tile-pane {
-        filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(75%);
-      }
-    }
-
-    .btn-float-gps {
-      bottom: 184px;
-      right: 18px;
-      background: rgba(18, 18, 26, 0.92);
-      color: #f5d061;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      backdrop-filter: blur(10px);
-    }
-  }
-
-  .mapa-carousel {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 14px;
-    z-index: 450;
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 4px 16px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  .mapa-mini-card {
-    flex: 0 0 300px;
-    scroll-snap-align: start;
-    display: flex;
-    gap: 12px;
-    padding: 10px;
-    border-radius: 16px;
-    background: rgba(16, 16, 24, 0.92);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-
-    &.seleccionada {
-      border-color: #d4af37;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 175, 55, 0.25);
-      transform: translateY(-2px);
-    }
-
-    .mini-card-img {
-      width: 84px;
-      height: 98px;
-      border-radius: 12px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .mini-card-body {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .mini-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .mini-card-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: #f8fafc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mini-card-star {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #f5d061;
-      flex-shrink: 0;
-    }
-
-    .mini-card-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .mini-card-price {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #d4af37;
-    }
-
-    .mini-card-dist {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.76rem;
-      color: #94a3b8;
-
-      ion-icon {
-        color: #d4af37;
-      }
-    }
-
-    .mini-card-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .btn-mini-ruta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: #f8fafc;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-mini-reservar {
-      flex: 1;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: none;
-      background: linear-gradient(135deg, #d4af37, #b8891e);
-      color: #09090d;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-  }
-}
-
-
-/* =========================================================
-   AMENIDADES, FILTROS, LLEGADA RÁPIDA Y PASE QR
-   ========================================================= */
-
+/* --- Buscador y chips de inicio --- */
 .inicio-filtros-bar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 22px;
+  gap: 14px;
+  margin-bottom: 28px;
 }
 
 .buscador-luxury {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   padding: 0 16px;
-  background: #14141e;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 13px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus-within {
-    border-color: #d4af37;
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+    border-color: var(--mm-accent);
+    box-shadow: 0 0 0 3px var(--mm-accent-soft);
   }
 
   ion-icon {
-    font-size: 1.15rem;
-    color: #d4af37;
+    font-size: 1.1rem;
+    color: var(--mm-accent);
   }
 
   input {
@@ -2515,11 +2345,11 @@ ion-modal.custom-admin-modal {
     background: transparent;
     border: none;
     outline: none;
-    color: #f8fafc;
-    font-size: 0.95rem;
+    color: var(--mm-ink);
+    font-size: 0.93rem;
 
     &::placeholder {
-      color: #64748b;
+      color: var(--mm-subtle);
     }
   }
 }
@@ -2543,32 +2373,626 @@ ion-modal.custom-admin-modal {
   gap: 6px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #14141e;
-  color: #cbd5e1;
-  font-size: 0.84rem;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-surface);
+  color: var(--mm-muted);
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 
   ion-icon {
-    color: #d4af37;
-    font-size: 0.98rem;
+    color: var(--mm-accent);
+    font-size: 0.94rem;
   }
 
   &:hover {
-    border-color: rgba(212, 175, 55, 0.45);
-    color: #f8fafc;
+    border-color: var(--mm-border-strong);
+    color: var(--mm-ink);
   }
 
   &.activo {
-    background: linear-gradient(135deg, #d4af37, #b8891e);
-    border-color: transparent;
-    color: #09090d;
-    font-weight: 800;
+    background: var(--mm-cta-bg);
+    border-color: var(--mm-cta-bg);
+    color: var(--mm-cta-ink);
+    font-weight: 700;
 
     ion-icon {
-      color: #09090d;
+      color: var(--mm-cta-ink);
+    }
+  }
+
+  &.chip-fav-filter.activo {
+    background: rgba(225, 29, 72, 0.16);
+    border-color: #e11d48;
+    color: #e11d48;
+
+    ion-icon {
+      color: #e11d48;
+    }
+  }
+}
+
+/* --- Tarjetas vacías / secciones --- */
+.tarjeta-seccion {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  color: var(--mm-ink);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+
+  h2 {
+    font-family: var(--mm-font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--mm-ink);
+  }
+
+  p {
+    color: var(--mm-muted);
+  }
+
+  .icono-destacado {
+    color: var(--mm-accent);
+  }
+
+  .btn-negro {
+    background: var(--mm-cta-bg);
+    color: var(--mm-cta-ink);
+    font-weight: 700;
+    border-radius: 11px;
+
+    &:hover {
+      background: var(--mm-cta-hover);
+      color: var(--mm-accent-contrast);
+    }
+  }
+}
+
+/* --- Botón nuevo motel (Maestras) --- */
+.header-maestras .btn-nuevo-motel {
+  background: var(--mm-cta-bg);
+  color: var(--mm-cta-ink);
+  border: none;
+  border-radius: 11px;
+  font-weight: 700;
+  box-shadow: none;
+
+  &:hover {
+    background: var(--mm-cta-hover);
+    color: var(--mm-accent-contrast);
+  }
+}
+
+/* --- KPIs y Tablas (Reservas / Maestras) --- */
+.reservas-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+
+  @media (max-width: 680px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-card {
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    border-radius: 15px;
+    padding: 15px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--mm-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .kpi-value {
+      font-family: var(--mm-font-display);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--mm-ink);
+      line-height: 1.1;
+    }
+
+    &.kpi-gold {
+      border-color: var(--mm-border-strong);
+
+      .kpi-value {
+        color: var(--mm-accent);
+      }
+    }
+
+    &.kpi-green {
+      border-color: rgba(79, 179, 138, 0.32);
+
+      .kpi-value {
+        color: #10b981;
+      }
+    }
+
+    &.kpi-rose {
+      border-color: rgba(225, 29, 72, 0.3);
+
+      .kpi-value {
+        color: #e11d48;
+      }
+    }
+  }
+}
+
+.tabla-contenedor {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+}
+
+.tabla-reservas {
+  color: var(--mm-ink);
+
+  thead th {
+    background: var(--mm-surface-elevated);
+    color: var(--mm-accent);
+    border-bottom: 1px solid var(--mm-border);
+    font-size: 0.78rem;
+    letter-spacing: 0.4px;
+  }
+
+  tbody tr {
+    background: transparent !important;
+    border-bottom: 1px solid var(--mm-border);
+
+    &:hover {
+      background: var(--mm-row-hover) !important;
+    }
+
+    &.fila-cancelada {
+      background: rgba(225, 29, 72, 0.06) !important;
+
+      .col-nombre {
+        color: var(--mm-muted) !important;
+        text-decoration: line-through;
+      }
+
+      .col-precio {
+        color: var(--mm-subtle) !important;
+      }
+    }
+  }
+
+  .col-num {
+    color: var(--mm-subtle) !important;
+  }
+
+  .col-nombre,
+  .motel-admin-nombre {
+    color: var(--mm-ink) !important;
+    font-weight: 600;
+  }
+
+  .col-dir,
+  .motel-admin-dir,
+  .col-fecha {
+    color: var(--mm-muted) !important;
+  }
+
+  .col-precio {
+    color: var(--mm-accent) !important;
+    font-weight: 700;
+  }
+
+  .badge-hora {
+    background: var(--mm-row-hover) !important;
+    color: var(--mm-ink) !important;
+    border: 1px solid var(--mm-border) !important;
+
+    ion-icon {
+      color: var(--mm-accent) !important;
+    }
+  }
+
+  .badge-status {
+    &.badge-activo {
+      background: rgba(16, 185, 129, 0.14);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    &.badge-inactivo {
+      background: rgba(225, 29, 72, 0.14);
+      color: #e11d48;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+  }
+
+  .btn-accion-editar {
+    background: var(--mm-row-hover);
+    border: 1px solid var(--mm-border);
+    color: var(--mm-ink);
+
+    &:hover {
+      background: var(--mm-cta-bg);
+      color: var(--mm-cta-ink);
+    }
+  }
+
+  .btn-accion-cancelar,
+  .btn-accion-eliminar {
+    background: rgba(225, 29, 72, 0.12);
+    border: 1px solid rgba(225, 29, 72, 0.28);
+    color: #e11d48;
+
+    &:hover {
+      background: #e11d48;
+      color: #ffffff;
+    }
+  }
+}
+
+.btn-accion-qr {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--mm-border-strong);
+  background: var(--mm-accent-soft);
+  color: var(--mm-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+
+  &:hover {
+    background: var(--mm-accent);
+    color: var(--mm-accent-contrast);
+  }
+}
+
+.validador-qr-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border-strong);
+
+  ion-icon {
+    color: var(--mm-accent);
+    font-size: 1.05rem;
+  }
+
+  input {
+    width: 175px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--mm-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+
+    &::placeholder {
+      color: var(--mm-subtle);
+      text-transform: none;
+    }
+  }
+
+  button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--mm-cta-bg);
+    color: var(--mm-cta-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--mm-cta-hover);
+      color: var(--mm-accent-contrast);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-camara-qr {
+    padding: 6px 10px;
+    background: var(--mm-accent-soft);
+    color: var(--mm-accent);
+    border: 1px solid var(--mm-border-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 1rem;
+    }
+
+    &:hover {
+      background: var(--mm-accent);
+      color: var(--mm-accent-contrast);
+    }
+  }
+}
+
+/* --- Mapa Cerca de Mí y Carrusel --- */
+.seccion-mapa-cerca {
+  .radio-filtros {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-radio-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--mm-border);
+    background: var(--mm-surface);
+    color: var(--mm-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    &:hover {
+      border-color: var(--mm-border-strong);
+      color: var(--mm-ink);
+    }
+
+    &.activo {
+      background: var(--mm-cta-bg);
+      border-color: var(--mm-cta-bg);
+      color: var(--mm-cta-ink);
+      font-weight: 700;
+    }
+  }
+
+  .mapa-wrapper {
+    border: 1px solid var(--mm-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    background: var(--mm-bg);
+
+    .mapa-canvas {
+      height: 540px;
+
+      ::ng-deep .leaflet-tile-pane {
+        filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(65%);
+      }
+    }
+
+    .btn-float-gps {
+      bottom: 184px;
+      right: 18px;
+      background: var(--mm-surface);
+      color: var(--mm-accent);
+      border: 1px solid var(--mm-border-strong);
+
+      &:hover {
+        background: var(--mm-surface-elevated);
+        color: var(--mm-ink);
+      }
+    }
+  }
+
+  .mapa-carousel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 450;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .mapa-mini-card {
+    flex: 0 0 304px;
+    scroll-snap-align: start;
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--mm-surface);
+    border: 1px solid var(--mm-border);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+
+    &.seleccionada {
+      border-color: var(--mm-accent);
+      transform: translateY(-2px);
+    }
+
+    .mini-card-img {
+      width: 84px;
+      height: 98px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .mini-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-card-title {
+      font-family: var(--mm-font-display);
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--mm-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-card-star {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--mm-accent);
+      flex-shrink: 0;
+    }
+
+    .mini-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-card-price {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--mm-ink);
+    }
+
+    .mini-card-dist {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--mm-muted);
+
+      ion-icon {
+        color: var(--mm-accent);
+      }
+    }
+
+    .mini-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini-ruta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--mm-border);
+      background: var(--mm-row-hover);
+      color: var(--mm-ink);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini-reservar {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--mm-cta-bg);
+      color: var(--mm-cta-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--mm-cta-hover);
+        color: var(--mm-accent-contrast);
+      }
+    }
+  }
+}
+
+/* --- Modales (Detalle, Reserva y Admin) --- */
+.modal-card-wrapper,
+.admin-modal-card {
+  background: var(--mm-surface);
+  color: var(--mm-ink);
+  border: 1px solid var(--mm-border);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+
+  .modal-title,
+  .admin-modal-title {
+    font-family: var(--mm-font-display);
+    font-weight: 600;
+    color: var(--mm-ink);
+  }
+
+  .desc-label,
+  .campo-label,
+  .campo-admin label,
+  .form-section-label {
+    color: var(--mm-ink);
+  }
+
+  .modal-location,
+  .desc-text,
+  .admin-modal-subtitle {
+    color: var(--mm-muted);
+  }
+
+  .modal-description-box,
+  .reserva-inline-box,
+  .ubicacion-mapa-box {
+    background: var(--mm-row-hover);
+    border-color: var(--mm-border);
+  }
+
+  .campo-input {
+    background: var(--mm-input-bg);
+    border-color: var(--mm-border);
+    color: var(--mm-ink);
+
+    &:focus {
+      border-color: var(--mm-accent);
+    }
+  }
+
+  .btn-reserve-action,
+  .btn-guardar-admin {
+    background: var(--mm-cta-bg);
+    color: var(--mm-cta-ink);
+    font-weight: 700;
+
+    &:hover:not(:disabled) {
+      background: var(--mm-cta-hover);
+      color: var(--mm-accent-contrast);
+    }
+  }
+
+  .btn-cancelar-admin {
+    background: transparent;
+    border: 1px solid var(--mm-border);
+    color: var(--mm-muted);
+
+    &:hover {
+      background: var(--mm-row-hover);
+      color: var(--mm-ink);
     }
   }
 }
@@ -2584,13 +3008,13 @@ ion-modal.custom-admin-modal {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  color: #f5d061;
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: var(--mm-accent-soft);
+  border: 1px solid var(--mm-border-strong);
+  color: var(--mm-accent);
+  font-size: 0.77rem;
+  font-weight: 600;
 }
 
 .llegada-rapida-row {
@@ -2602,42 +3026,24 @@ ion-modal.custom-admin-modal {
 
   .llegada-label {
     font-size: 0.8rem;
-    font-weight: 700;
-    color: #94a3b8;
+    font-weight: 600;
+    color: var(--mm-muted);
   }
 
   .btn-llegada-chip {
     padding: 5px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    background: rgba(212, 175, 55, 0.1);
-    color: #f5d061;
+    border: 1px solid var(--mm-border-strong);
+    background: var(--mm-accent-soft);
+    color: var(--mm-accent);
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
 
     &:hover {
-      background: rgba(212, 175, 55, 0.22);
+      background: var(--mm-accent);
+      color: var(--mm-accent-contrast);
     }
-  }
-}
-
-.btn-accion-qr {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  background: rgba(212, 175, 55, 0.12);
-  color: #f5d061;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.18s ease;
-
-  &:hover {
-    background: #d4af37;
-    color: #09090d;
   }
 }
 
@@ -2654,85 +3060,213 @@ ion-modal.custom-admin-modal {
   gap: 6px;
   padding: 7px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #0d0d14;
-  color: #cbd5e1;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-input-bg);
+  color: var(--mm-muted);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 
   &.seleccionada {
-    background: rgba(212, 175, 55, 0.18);
-    border-color: #d4af37;
-    color: #f5d061;
+    background: var(--mm-accent-soft);
+    border-color: var(--mm-accent);
+    color: var(--mm-ink);
   }
 }
 
-.validador-qr-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 12px;
-  border-radius: 999px;
-  background: #14141e;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+.mapa-picker-admin {
+  width: 100%;
+  height: 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border-strong);
+  margin-bottom: 12px;
 
-  ion-icon {
-    color: #f5d061;
-    font-size: 1.1rem;
+  ::ng-deep .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(65%);
   }
+}
 
-  input {
-    width: 175px;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #f8fafc;
+/* --- Planes de estadía --- */
+.planes-estadia-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+
+  .btn-plan-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 11px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--mm-border);
+    background: var(--mm-row-hover);
+    color: var(--mm-muted);
+    cursor: pointer;
+    transition: all 0.18s ease;
+
+    .plan-nombre {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--mm-muted);
+    }
+
+    .plan-precio {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--mm-ink);
+    }
+
+    &.seleccionado {
+      background: var(--mm-accent-soft);
+      border-color: var(--mm-accent);
+
+      .plan-nombre {
+        color: var(--mm-accent);
+      }
+
+      .plan-precio {
+        color: var(--mm-ink);
+      }
+    }
+  }
+}
+
+/* --- Reseñas verificadas --- */
+.resenas-modal-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mm-border);
+
+  .desc-label {
+    display: block;
     font-size: 0.82rem;
     font-weight: 600;
-    text-transform: uppercase;
+    color: var(--mm-accent);
+    margin-bottom: 8px;
+  }
 
-    &::placeholder {
-      color: #64748b;
-      text-transform: none;
+  .resenas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .resena-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--mm-row-hover);
+    border: 1px solid var(--mm-border);
+  }
+
+  .resena-stars {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    color: var(--mm-accent);
+
+    .resena-anon {
+      color: var(--mm-subtle);
+      font-weight: 500;
     }
   }
 
-  button {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: none;
-    background: linear-gradient(135deg, #d4af37, #b8891e);
-    color: #09090d;
-    font-size: 0.8rem;
-    font-weight: 800;
-    cursor: pointer;
+  .resena-text {
+    margin: 5px 0 0;
+    font-size: 0.84rem;
+    color: var(--mm-muted);
+    line-height: 1.45;
+  }
+}
 
-    &:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
+.resena-picker-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  .btn-resena-star {
+    background: transparent;
+    border: none;
+    font-size: 1.9rem;
+    color: var(--mm-subtle);
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+
+    &.activa {
+      color: var(--mm-accent);
+    }
+
+    &:hover {
+      transform: scale(1.1);
     }
   }
 }
 
-/* Modal Pase QR */
+.resena-textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--mm-border);
+  background: var(--mm-input-bg);
+  color: var(--mm-ink);
+  font-size: 0.88rem;
+  resize: none;
+  outline: none;
+  margin-bottom: 14px;
+
+  &:focus {
+    border-color: var(--mm-accent);
+  }
+
+  &::placeholder {
+    color: var(--mm-subtle);
+  }
+}
+
+.btn-enviar-resena {
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 11px;
+  border: none;
+  background: var(--mm-cta-bg);
+  color: var(--mm-cta-ink);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--mm-cta-hover);
+    color: var(--mm-accent-contrast);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* --- Modal Pase QR y Escáner --- */
 ion-modal.custom-qr-modal {
   --width: 92%;
   --max-width: 390px;
   --height: auto;
-  --border-radius: 24px;
+  --border-radius: 22px;
   --background: transparent;
 }
 
 .qr-pass-card {
   position: relative;
-  background: linear-gradient(165deg, #171724 0%, #0e0e16 100%);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  border-radius: 24px;
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border-strong);
+  border-radius: 22px;
   padding: 28px 24px 24px;
-  color: #f8fafc;
+  color: var(--mm-ink);
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.58);
 
   .qr-pass-header {
     margin-bottom: 18px;
@@ -2742,34 +3276,35 @@ ion-modal.custom-qr-modal {
     display: inline-block;
     padding: 4px 12px;
     border-radius: 999px;
-    background: rgba(212, 175, 55, 0.16);
-    border: 1px solid rgba(212, 175, 55, 0.45);
-    color: #f5d061;
+    background: var(--mm-accent-soft);
+    border: 1px solid var(--mm-border-strong);
+    color: var(--mm-accent);
     font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
     margin-bottom: 10px;
   }
 
   .qr-motel-name {
+    font-family: var(--mm-font-display);
     margin: 0;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #f8fafc;
+    font-size: 1.65rem;
+    font-weight: 600;
+    color: var(--mm-ink);
   }
 
   .qr-motel-dir {
     margin: 4px 0 0;
     font-size: 0.84rem;
-    color: #94a3b8;
+    color: var(--mm-muted);
   }
 
   .qr-code-frame {
     display: inline-flex;
     padding: 14px;
-    border-radius: 18px;
+    border-radius: 16px;
     background: #ffffff;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     margin-bottom: 14px;
   }
 
@@ -2785,16 +3320,16 @@ ion-modal.custom-qr-modal {
     gap: 10px;
     padding: 6px 14px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--mm-row-hover);
+    border: 1px solid var(--mm-border);
   }
 
   .qr-code-value {
     font-family: monospace;
-    font-size: 1.05rem;
-    font-weight: 800;
+    font-size: 1.02rem;
+    font-weight: 700;
     letter-spacing: 1.4px;
-    color: #f5d061;
+    color: var(--mm-accent);
   }
 
   .btn-copiar-qr {
@@ -2804,15 +3339,15 @@ ion-modal.custom-qr-modal {
     padding: 4px 9px;
     border-radius: 7px;
     border: none;
-    background: rgba(212, 175, 55, 0.2);
-    color: #f5d061;
+    background: var(--mm-accent-soft);
+    color: var(--mm-accent);
     font-size: 0.76rem;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
 
   .qr-divider {
-    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    border-top: 1px dashed var(--mm-border);
     margin: 18px 0;
   }
 
@@ -2830,45 +3365,24 @@ ion-modal.custom-qr-modal {
 
     .meta-lbl {
       font-size: 0.74rem;
-      color: #64748b;
+      color: var(--mm-subtle);
     }
 
     .meta-val {
-      font-size: 0.86rem;
-      color: #f8fafc;
+      font-size: 0.85rem;
+      color: var(--mm-ink);
     }
 
     .meta-gold {
-      color: #f5d061;
+      color: var(--mm-accent);
     }
   }
 
   .qr-hint {
     margin: 0;
     font-size: 0.78rem;
-    color: #94a3b8;
-    line-height: 1.4;
-  }
-}
-
-
-/* Escáner QR Cámara */
-.validador-qr-box .btn-camara-qr {
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f5d061;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  ion-icon {
-    font-size: 1rem;
-  }
-
-  &:hover {
-    background: rgba(212, 175, 55, 0.2);
+    color: var(--mm-muted);
+    line-height: 1.45;
   }
 }
 
@@ -2879,8 +3393,8 @@ ion-modal.custom-qr-modal {
     height: 240px;
     border-radius: 16px;
     overflow: hidden;
-    background: #09090d;
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: #0d0b0e;
+    border: 1px solid var(--mm-border-strong);
     margin-bottom: 14px;
   }
 
@@ -2894,22 +3408,22 @@ ion-modal.custom-qr-modal {
   .scanner-reticle {
     position: absolute;
     inset: 28px;
-    border: 2px dashed rgba(245, 208, 97, 0.85);
+    border: 2px dashed var(--mm-accent);
     border-radius: 14px;
     pointer-events: none;
-    box-shadow: 0 0 0 9999px rgba(9, 9, 13, 0.35);
+    box-shadow: 0 0 0 9999px rgba(13, 11, 14, 0.42);
   }
 
   .scanner-error-box {
-    padding: 20px 14px;
+    padding: 18px 14px;
     border-radius: 14px;
     background: rgba(225, 29, 72, 0.1);
     border: 1px solid rgba(225, 29, 72, 0.3);
-    color: #fda4af;
+    color: #e11d48;
     margin-bottom: 14px;
 
     ion-icon {
-      font-size: 1.8rem;
+      font-size: 1.7rem;
       margin-bottom: 6px;
     }
 
@@ -2922,7 +3436,7 @@ ion-modal.custom-qr-modal {
   .scanner-fallback-msg {
     margin: 0 0 12px;
     font-size: 0.78rem;
-    color: #f5d061;
+    color: var(--mm-accent);
   }
 
   .scanner-manual-row {
@@ -2933,9 +3447,9 @@ ion-modal.custom-qr-modal {
       flex: 1;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: #09090d;
-      color: #f8fafc;
+      border: 1px solid var(--mm-border);
+      background: var(--mm-input-bg);
+      color: var(--mm-ink);
       font-size: 0.86rem;
       text-transform: uppercase;
       outline: none;
@@ -2945,11 +3459,16 @@ ion-modal.custom-qr-modal {
       padding: 10px 16px;
       border-radius: 10px;
       border: none;
-      background: linear-gradient(135deg, #d4af37, #b8891e);
-      color: #09090d;
-      font-weight: 800;
+      background: var(--mm-cta-bg);
+      color: var(--mm-cta-ink);
+      font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: var(--mm-cta-hover);
+        color: var(--mm-accent-contrast);
+      }
 
       &:disabled {
         opacity: 0.5;
@@ -2959,378 +3478,111 @@ ion-modal.custom-qr-modal {
   }
 }
 
+/* --- Alertas personalizadas --- */
+.custom-alert-card {
+  background: var(--mm-surface);
+  border: 1px solid var(--mm-border);
+  color: var(--mm-ink);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.52);
 
-/* =========================================================
-   KPIs DE RESERVAS Y MINI-MAPA ADMIN
-   ========================================================= */
-
-.reservas-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-
-  @media (max-width: 680px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .alerta-titulo {
+    font-family: var(--mm-font-display);
+    font-size: 1.55rem;
+    color: var(--mm-ink);
   }
 
-  .kpi-card {
-    background: #14141e;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    .kpi-label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .kpi-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    &.kpi-gold {
-      border-color: rgba(212, 175, 55, 0.3);
-      .kpi-value {
-        color: #f5d061;
-      }
-    }
-
-    &.kpi-green {
-      border-color: rgba(16, 185, 129, 0.3);
-      .kpi-value {
-        color: #34d399;
-      }
-    }
-
-    &.kpi-rose {
-      border-color: rgba(244, 63, 94, 0.25);
-      .kpi-value {
-        color: #fb7185;
-      }
-    }
-  }
-}
-
-.mapa-picker-admin {
-  width: 100%;
-  height: 190px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  margin-bottom: 12px;
-
-  ::ng-deep .leaflet-tile-pane {
-    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(75%);
-  }
-}
-
-
-/* Planes de estadía */
-.planes-estadia-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
-
-  .btn-plan-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 10px 8px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.03);
-    color: #cbd5e1;
-    cursor: pointer;
-    transition: all 0.18s ease;
-
-    .plan-nombre {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #94a3b8;
-    }
-
-    .plan-precio {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    &.seleccionado {
-      background: rgba(212, 175, 55, 0.16);
-      border-color: #d4af37;
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
-
-      .plan-nombre {
-        color: #f5d061;
-      }
-
-      .plan-precio {
-        color: #ffffff;
-      }
-    }
-  }
-}
-
-
-/* Reseñas verificadas */
-.resenas-modal-box {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-
-  .desc-label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #f5d061;
-    margin-bottom: 8px;
+  .alerta-mensaje,
+  .alerta-subtitulo {
+    color: var(--mm-muted);
   }
 
-  .resenas-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .resena-item {
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-  }
-
-  .resena-stars {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.82rem;
-    color: #f5d061;
-
-    .resena-anon {
-      color: #64748b;
-      font-weight: 500;
-    }
-  }
-
-  .resena-text {
-    margin: 5px 0 0;
-    font-size: 0.84rem;
-    color: #cbd5e1;
-    line-height: 1.4;
-  }
-}
-
-.resena-picker-row {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 14px;
-
-  .btn-resena-star {
+  .alerta-acciones .btn-alerta-cancelar {
     background: transparent;
-    border: none;
-    font-size: 1.9rem;
-    color: #475569;
-    cursor: pointer;
-    transition: transform 0.15s ease, color 0.15s ease;
-
-    &.activa {
-      color: #f5d061;
-    }
+    border: 1px solid var(--mm-border);
+    color: var(--mm-muted);
 
     &:hover {
-      transform: scale(1.12);
+      background: var(--mm-row-hover);
+      color: var(--mm-ink);
     }
   }
 }
 
-.resena-textarea {
-  width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #09090d;
-  color: #f8fafc;
-  font-size: 0.88rem;
-  resize: none;
-  outline: none;
-  margin-bottom: 14px;
-
-  &::placeholder {
-    color: #64748b;
-  }
-}
-
-.btn-enviar-resena {
-  width: 100%;
-  padding: 12px 18px;
-  border-radius: 12px;
-  border: none;
-  background: linear-gradient(135deg, #d4af37, #b8891e);
-  color: #09090d;
-  font-weight: 800;
-  font-size: 0.94rem;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-
-/* Contrast fixes: Reservas table & Perfil Dark Luxury */
-.tabla-reservas {
-  tbody tr {
-    background: transparent !important;
-
-    &.fila-cancelada {
-      background: rgba(244, 63, 94, 0.07) !important;
-
-      .col-nombre {
-        color: #cbd5e1 !important;
-        text-decoration: line-through;
-        opacity: 0.85;
-      }
-
-      .col-precio {
-        color: #94a3b8 !important;
-      }
-    }
-  }
-
-  .col-num {
-    color: #94a3b8 !important;
-  }
-
-  .col-nombre {
-    color: #f8fafc !important;
-  }
-
-  .col-precio {
-    color: #f5d061 !important;
-    font-weight: 700;
-  }
-
-  .badge-hora {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: #e2e8f0 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-
-    ion-icon {
-      color: #d4af37 !important;
-    }
-  }
-}
-
+/* --- Perfil --- */
 .tarjeta-seccion.tarjeta-perfil {
   h2 {
-    color: #f8fafc !important;
+    color: var(--mm-ink) !important;
   }
 
   .avatar-grande {
-    background: rgba(212, 175, 55, 0.15) !important;
-    border: 2px solid rgba(212, 175, 55, 0.45) !important;
-    color: #f5d061 !important;
+    background: var(--mm-accent-soft) !important;
+    border: 1.5px solid var(--mm-border-strong) !important;
+    color: var(--mm-accent) !important;
   }
 
   .perfil-datos-lista {
-    background: #1a1a27 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: var(--mm-surface-elevated) !important;
+    border: 1px solid var(--mm-border) !important;
 
     .dato-label {
-      color: #94a3b8 !important;
+      color: var(--mm-muted) !important;
     }
 
     .dato-valor {
-      color: #f8fafc !important;
+      color: var(--mm-ink) !important;
     }
 
     .badge-rol {
-      background: rgba(212, 175, 55, 0.18) !important;
-      color: #f5d061 !important;
-      border: 1px solid rgba(212, 175, 55, 0.4) !important;
+      background: var(--mm-accent-soft) !important;
+      color: var(--mm-accent) !important;
+      border: 1px solid var(--mm-border-strong) !important;
     }
   }
 
   .perfil-cambio-clave-box {
-    background: #1a1a27 !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: var(--mm-surface-elevated) !important;
+    border: 1px solid var(--mm-border) !important;
 
     .cambio-clave-header {
-      color: #f8fafc !important;
+      color: var(--mm-ink) !important;
 
       ion-icon {
-        color: #f5d061 !important;
+        color: var(--mm-accent) !important;
       }
     }
 
     h3,
     label {
-      color: #f8fafc !important;
+      color: var(--mm-ink) !important;
     }
 
     .cambio-clave-desc {
-      color: #94a3b8 !important;
+      color: var(--mm-muted) !important;
     }
 
     .input-perfil {
-      background: #09090d !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      color: #f8fafc !important;
+      background: var(--mm-input-bg) !important;
+      border: 1px solid var(--mm-border) !important;
+      color: var(--mm-ink) !important;
 
       &:-webkit-autofill,
       &:-webkit-autofill:hover,
       &:-webkit-autofill:focus {
-        -webkit-text-fill-color: #f8fafc !important;
-        -webkit-box-shadow: 0 0 0 1000px #09090d inset !important;
+        -webkit-text-fill-color: var(--mm-ink) !important;
+        -webkit-box-shadow: 0 0 0 1000px var(--mm-input-bg) inset !important;
         transition: background-color 5000s ease-in-out 0s;
       }
     }
 
     .btn-cambiar-clave {
-      background: linear-gradient(135deg, #d4af37 0%, #b8891e 100%) !important;
-      color: #09090d !important;
-      font-weight: 800 !important;
+      background: var(--mm-cta-bg) !important;
+      color: var(--mm-cta-ink) !important;
+      font-weight: 700 !important;
+
+      &:hover {
+        background: var(--mm-cta-hover) !important;
+        color: var(--mm-accent-contrast) !important;
+      }
     }
-  }
-}
-
-
-/* Versión en menú lateral */
-.menu-lateral {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.menu-version-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.78rem;
-  color: #64748b;
-
-  .version-pill {
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgba(212, 175, 55, 0.14);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    color: #f5d061;
-    font-weight: 700;
-    font-size: 0.74rem;
   }
 }
