@@ -627,21 +627,44 @@
                 <button type="button" class="btn-llegada-chip" (click)="setLlegadaRapida(120)">En 2 horas</button>
               </div>
 
-              <div class="reserva-inline-box" [formGroup]="reservaForm">
-                <div class="campo-item">
-                  <label class="campo-label" for="reserva-fecha">
+              <div class="tira-dias-box" [formGroup]="reservaForm">
+                <div class="tira-dias-header">
+                  <span class="campo-label">
                     <ion-icon name="calendar"></ion-icon>
                     <span>Fecha de llegada</span>
+                  </span>
+                  <label class="btn-otra-fecha" for="reserva-fecha">
+                    <span>Otra fecha</span>
+                    <input
+                      id="reserva-fecha"
+                      type="date"
+                      class="input-fecha-oculta"
+                      formControlName="fecha"
+                      (click)="abrirSelector($event)"
+                    />
                   </label>
-                  <input 
-                    id="reserva-fecha"
-                    type="date" 
-                    class="campo-input" 
-                    formControlName="fecha" 
-                    (click)="abrirSelector($event)"
-                  />
                 </div>
 
+                <div class="tira-dias-scroll" role="listbox" aria-label="Selecciona un día">
+                  @for (dia of tiraDiasReserva; track dia.iso) {
+                    <button
+                      type="button"
+                      class="dia-pill"
+                      [class.activo]="reservaForm.get('fecha')?.value === dia.iso"
+                      [attr.aria-selected]="reservaForm.get('fecha')?.value === dia.iso"
+                      (click)="seleccionarDiaReserva(dia.iso)">
+                      <span class="dia-etiqueta">{{ dia.etiqueta }}</span>
+                      <span class="dia-numero">{{ dia.numero }}</span>
+                    </button>
+                  }
+                </div>
+
+                <div class="tira-dias-resumen">
+                  <span class="dia-resumen-texto">{{ fechaReservaFormateada }}</span>
+                </div>
+              </div>
+
+              <div class="reserva-inline-box reserva-hora-box" [formGroup]="reservaForm">
                 <div class="campo-item">
                   <label class="campo-label" for="reserva-hora">
                     <ion-icon name="time"></ion-icon>

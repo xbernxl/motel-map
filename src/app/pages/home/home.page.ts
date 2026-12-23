@@ -409,11 +409,56 @@ export class HomePage implements OnInit {
 
   setLlegadaRapida(minutos: number) {
     const target = new Date(Date.now() + minutos * 60000);
-    const fecha = target.toISOString().split('T')[0];
+    const fecha = this.formatearFechaLocalISO(target);
     const hh = String(target.getHours()).padStart(2, '0');
     const mm = String(target.getMinutes()).padStart(2, '0');
     this.reservaForm.patchValue({ fecha, hora: `${hh}:${mm}` });
     this.cdr.markForCheck();
+  }
+
+  private formatearFechaLocalISO(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  get tiraDiasReserva(): { iso: string; etiqueta: string; numero: number }[] {
+    const diasSemana = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+    const base = new Date();
+    base.setHours(12, 0, 0, 0);
+    const items: { iso: string; etiqueta: string; numero: number }[] = [];
+
+    for (let i = 0; i < 14; i++) {
+      const f = new Date(base);
+      f.setDate(base.getDate() + i);
+      const etiqueta = i === 0 ? 'HOY' : i === 1 ? 'MAÑ' : diasSemana[f.getDay()];
+      items.push({
+        iso: this.formatearFechaLocalISO(f),
+        etiqueta,
+        numero: f.getDate()
+      });
+    }
+    return items;
+  }
+
+  seleccionarDiaReserva(iso: string) {
+    this.reservaForm.patchValue({ fecha: iso });
+    this.cdr.markForCheck();
+  }
+
+  get fechaReservaFormateada(): string {
+    const valor = this.reservaForm.get('fecha')?.value;
+    if (!valor) return 'Selecciona un día';
+    const [y, m, d] = String(valor).split('-').map(Number);
+    if (!y || !m || !d) return valor;
+    const dt = new Date(y, m - 1, d);
+    const texto = dt.toLocaleDateString('es-CO', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 
   abrirPaseQr(reserva: Reserva) {
@@ -1388,10 +1433,17 @@ export class HomePage implements OnInit {
     this.cdr.markForCheck();
   }
 
-  onFotoSeleccionada(event: Event) {
+  async onFotoSeleccionada(event: Event) {
     const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
+    const file = input.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+
+    try {
+      const webpDataUrl = await this.comprimirImagenAWebP(file, 1280, 0.8);
+      this.previewFoto = webpDataUrl;
+      this.nuevoMotelForm.patchValue({ imagen: webpDataUrl });
+      this.cdr.markForCheck();
+    } catch {
       const reader = new FileReader();
       reader.onload = (e) => {
         const base64 = e.target?.result as string;
@@ -1400,7 +1452,55 @@ export class HomePage implements OnInit {
         this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
+    } finally {
+      input.value = '';
     }
+  }
+
+  private comprimirImagenAWebP(file: File, maxDimension = 1280, quality = 0.8): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+
+      img.onload = () => {
+        try {
+          URL.revokeObjectURL(objectUrl);
+          let { width, height } = img;
+          const maxSide = Math.max(width, height);
+          if (maxSide > maxDimension) {
+            const scale = maxDimension / maxSide;
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('No se pudo inicializar el canvas'));
+            return;
+          }
+
+          ctx.drawImage(img, 0, 0, width, height);
+          const webp = canvas.toDataURL('image/webp', quality);
+          if (!webp.startsWith('data:image/webp')) {
+            resolve(canvas.toDataURL('image/jpeg', quality));
+            return;
+          }
+          resolve(webp);
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('No se pudo leer la imagen'));
+      };
+
+      img.src = objectUrl;
+    });
   }
 
   removerFoto() {
