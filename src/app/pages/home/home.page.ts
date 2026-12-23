@@ -922,29 +922,24 @@ export class HomePage implements OnInit {
       if (m.lat && m.lon) {
         const esActivo = this.motelSeleccionadoMapa?.id === m.id;
         const pinEl = document.createElement('div');
-        pinEl.className = `motel-price-pin${esActivo ? ' pin-activo' : ''}`;
-
-        const priceSpan = document.createElement('span');
-        priceSpan.className = 'pin-price';
-        priceSpan.textContent = this.formatearPrecioCorto(m.precio);
-
-        const starSpan = document.createElement('span');
-        starSpan.className = 'pin-star';
-        starSpan.textContent = `★ ${m.estrellas || '4.8'}`;
-
-        pinEl.append(priceSpan, starSpan);
+        pinEl.className = `motel-price-pin motel-gmap-pin${esActivo ? ' pin-activo' : ''}`;
+        pinEl.title = `${m.nombre} · ${m.precio}`;
+        pinEl.innerHTML =
+          '<svg viewBox="0 0 24 32" width="30" height="40" aria-hidden="true"><path d="M12 1C5.925 1 1 5.925 1 12c0 7.5 11 19 11 19s11-11.5 11-19c0-6.075-4.925-11-11-11z" fill="currentColor" stroke="var(--mm-surface)" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="var(--mm-surface)"/></svg>';
 
         const priceIcon = L.divIcon({
           className: 'motel-price-pin-wrapper',
           html: pinEl.outerHTML,
-          iconSize: [94, 34],
-          iconAnchor: [47, 17]
+          iconSize: [30, 40],
+          iconAnchor: [15, 39]
         });
 
         const marker = L.marker([m.lat, m.lon], { icon: priceIcon })
           .addTo(this.mapaOsm!)
           .on('click', () => {
-            this.seleccionarMotelEnMapa(m);
+            this.motelSeleccionadoMapa = m;
+            this.renderizarPinesMapa();
+            this.ver(m);
           });
 
         this.motelMarkers.set(m.id, marker);
@@ -1070,6 +1065,10 @@ export class HomePage implements OnInit {
       return;
     }
 
+    if (this.ubicacionUsuario && this.mapaOsm) {
+      this.mapaOsm.flyTo([this.ubicacionUsuario.lat, this.ubicacionUsuario.lon], 14, { duration: 0.4 });
+    }
+
     this.buscandoUbicacion = true;
     this.cdr.markForCheck();
 
@@ -1106,8 +1105,8 @@ export class HomePage implements OnInit {
       },
       {
         enableHighAccuracy: false,
-        timeout: 15000,
-        maximumAge: 30000
+        timeout: 5000,
+        maximumAge: 120000
       }
     );
   }

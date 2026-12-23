@@ -22,7 +22,7 @@
 .image-wrapper {
   position: relative;
   width: 100%;
-  height: 238px;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background-color: var(--mm-input-bg);
 
@@ -152,12 +152,12 @@ ion-card-header {
 
 .motel-title {
   font-family: var(--mm-font-display);
-  font-size: 1.55rem;
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 700;
   color: var(--mm-ink);
   margin: 0;
-  letter-spacing: 0.1px;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .motel-address {

@@ -14,35 +14,24 @@
 }
 
 .login-container {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 18px;
+  padding: 20px 16px;
   box-sizing: border-box;
 }
 
 .login-card {
   position: relative;
   width: 100%;
-  max-width: 430px;
+  max-width: 390px;
   background: var(--mm-surface);
   border: 1px solid var(--mm-border);
-  border-radius: 22px;
-  padding: 40px 34px 32px;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+  border-radius: 20px;
+  padding: 28px 26px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
   box-sizing: border-box;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 22%;
-    right: 22%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--mm-accent), transparent);
-  }
 
   &.shake {
     animation: cardShake 0.4s ease both;
@@ -58,46 +47,46 @@
 
 .login-header {
   text-align: center;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 
 .brand-avatar {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   background: var(--mm-accent-soft);
   border: 1px solid var(--mm-border-strong);
   color: var(--mm-accent);
-  border-radius: 14px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 
   ion-icon {
-    font-size: 24px;
+    font-size: 21px;
   }
 }
 
 .login-title {
   font-family: var(--mm-font-display);
-  font-size: 2.25rem;
-  font-weight: 600;
+  font-size: 1.55rem;
+  font-weight: 800;
   color: var(--mm-ink);
   margin: 0;
-  letter-spacing: 0.3px;
-  line-height: 1.05;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .login-subtitle {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: var(--mm-muted);
-  margin: 8px 0 0;
+  margin: 5px 0 0;
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .auth-tabs-wrapper {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
 }
 
 .auth-tabs {
@@ -385,26 +374,30 @@
 }
 
 .login-footer {
-  margin-top: 28px;
-  padding-top: 18px;
+  margin-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--mm-border);
   text-align: center;
 
   p {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--mm-subtle);
     letter-spacing: 0.2px;
   }
 }
 
 @media (max-width: 480px) {
+  .login-container {
+    padding: 16px 12px;
+  }
+
   .login-card {
-    padding: 32px 22px 26px;
+    padding: 24px 18px 20px;
     border-radius: 18px;
   }
 
   .login-title {
-    font-size: 2rem;
+    font-size: 1.4rem;
   }
 }

@@ -99,7 +99,7 @@
     </div>
   </aside>
 
-  <main class="content-container">
+  <main class="content-container" [class.is-cerca]="seccionActual === 'cerca'">
 
     @if (seccionActual === 'moteles') {
       <div>
@@ -176,18 +176,7 @@
         <div class="header-section header-cerca">
           <div class="header-info">
             <h1 class="page-title">Cerca de Mí</h1>
-            <p class="page-subtitle">Explora moteles cercanos, precios y distancias en tiempo real</p>
-          </div>
-          <div class="radio-filtros">
-            @for (r of [0, 2, 5, 10]; track r) {
-              <button
-                type="button"
-                class="btn-radio-chip"
-                [class.activo]="radioKm === r"
-                (click)="cambiarRadioKm(r)">
-                {{ r === 0 ? 'Todos' : r + ' km' }}
-              </button>
-            }
+            <p class="page-subtitle">Toca cualquier marcador en el mapa para ver el motel y reservar</p>
           </div>
         </div>
 
@@ -196,46 +185,6 @@
           <button class="btn-float-gps" (click)="buscarMiUbicacion()" [disabled]="buscandoUbicacion" title="Buscar mi ubicación">
             <ion-icon name="locate-outline" [class.girando]="buscandoUbicacion"></ion-icon>
           </button>
-
-          @if (motelesCercanos.length > 0) {
-            <div class="mapa-carousel">
-              @for (m of motelesCercanos; track m.id) {
-                <div
-                  class="mapa-mini-card"
-                  [class.seleccionada]="motelSeleccionadoMapa?.id === m.id"
-                  (click)="seleccionarMotelEnMapa(m)">
-                  <img [src]="m.imagen" [alt]="m.nombre" class="mini-card-img" />
-                  <div class="mini-card-body">
-                    <div class="mini-card-top">
-                      <strong class="mini-card-title">{{ m.nombre }}</strong>
-                      <span class="mini-card-star">
-                        <ion-icon name="star"></ion-icon>
-                        {{ m.estrellas || '4.8' }}
-                      </span>
-                    </div>
-                    <div class="mini-card-meta">
-                      <span class="mini-card-price">{{ m.precio }}</span>
-                      @if (m.distanciaKm !== undefined) {
-                        <span class="mini-card-dist">
-                          <ion-icon name="navigate"></ion-icon>
-                          {{ formatearDistancia(m.distanciaKm) }}
-                        </span>
-                      }
-                    </div>
-                    <div class="mini-card-actions">
-                      <button type="button" class="btn-mini-ruta" (click)="abrirComoLlegar(m, $event)" title="Cómo llegar">
-                        <ion-icon name="navigate"></ion-icon>
-                        <span>Ruta</span>
-                      </button>
-                      <button type="button" class="btn-mini-reservar" (click)="ver(m); $event.stopPropagation()">
-                        <span>Reservar</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
         </div>
       </div>
     }

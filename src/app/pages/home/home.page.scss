@@ -217,8 +217,19 @@ ion-popover.user-popover-custom {
   width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 36px 24px;
+  padding: 28px 20px;
   box-sizing: border-box;
+
+  &.is-cerca {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .content-container {
+    padding: 20px 14px;
+  }
 }
 
 .header-section {
@@ -244,8 +255,8 @@ ion-popover.user-popover-custom {
 
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 24px;
   width: 100%;
 }
 
@@ -2124,19 +2135,19 @@ ion-modal.custom-admin-modal {
 
   .app-title {
     font-family: var(--mm-font-display);
-    font-weight: 600;
-    font-size: 1.55rem;
-    letter-spacing: 0.4px;
+    font-weight: 800;
+    font-size: 1.18rem;
+    letter-spacing: -0.025em;
     color: var(--mm-ink);
     background: none;
     -webkit-text-fill-color: var(--mm-ink);
   }
 
   .user-profile-btn {
-    border-radius: 999px;
-    padding: 4px 6px 4px 12px;
-    border: 1px solid var(--mm-border);
-    background: var(--mm-surface);
+    border-radius: 10px;
+    padding: 5px 8px;
+    border: none;
+    background: transparent;
     color: var(--mm-ink);
 
     &:hover,
@@ -2296,11 +2307,11 @@ ion-popover.user-popover-custom {
 
   .page-title {
     font-family: var(--mm-font-display);
-    font-size: 2.35rem;
-    font-weight: 600;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+    font-weight: 800;
     color: var(--mm-ink);
-    letter-spacing: 0.1px;
-    line-height: 1.1;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
     margin: 0 0 6px;
   }
 
@@ -2423,8 +2434,9 @@ ion-popover.user-popover-custom {
 
   h2 {
     font-family: var(--mm-font-display);
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--mm-ink);
   }
 
@@ -2493,17 +2505,19 @@ ion-popover.user-popover-custom {
 
     .kpi-value {
       font-family: var(--mm-font-display);
-      font-size: 1.85rem;
-      font-weight: 700;
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
       color: var(--mm-ink);
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     &.kpi-gold {
       border-color: var(--mm-border-strong);
 
       .kpi-value {
-        color: var(--mm-accent);
+        color: var(--mm-ink);
       }
     }
 
@@ -2537,9 +2551,10 @@ ion-popover.user-popover-custom {
 
   thead th {
     background: var(--mm-surface-elevated);
-    color: var(--mm-accent);
+    color: var(--mm-ink);
     border-bottom: 1px solid var(--mm-border);
     font-size: 0.78rem;
+    font-weight: 700;
     letter-spacing: 0.4px;
   }
 
@@ -2582,7 +2597,7 @@ ion-popover.user-popover-custom {
   }
 
   .col-precio {
-    color: var(--mm-accent) !important;
+    color: var(--mm-ink) !important;
     font-weight: 700;
   }
 
@@ -2724,8 +2739,26 @@ ion-popover.user-popover-custom {
   }
 }
 
-/* --- Mapa Cerca de Mí y Carrusel --- */
+/* --- Mapa Cerca de Mí (full-bleed sin scroll ni espacios muertos) --- */
 .seccion-mapa-cerca {
+  max-width: none;
+  padding: 14px 16px 14px;
+  box-sizing: border-box;
+
+  .header-section {
+    margin-bottom: 12px;
+    padding: 0;
+  }
+
+  .page-title {
+    font-size: clamp(1.3rem, 2vw, 1.55rem);
+    margin: 0 0 2px;
+  }
+
+  .page-subtitle {
+    font-size: 0.84rem;
+  }
+
   .radio-filtros {
     display: flex;
     align-items: center;
@@ -2759,12 +2792,19 @@ ion-popover.user-popover-custom {
 
   .mapa-wrapper {
     border: 1px solid var(--mm-border);
-    border-radius: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
     background: var(--mm-bg);
+    overflow: hidden;
 
     .mapa-canvas {
-      height: 540px;
+      height: calc(100dvh - 142px);
+      min-height: 360px;
+
+      @media (max-width: 680px) {
+        height: calc(100dvh - 182px);
+        min-height: 320px;
+      }
 
       ::ng-deep .leaflet-tile-pane {
         filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(65%);
@@ -2772,7 +2812,7 @@ ion-popover.user-popover-custom {
     }
 
     .btn-float-gps {
-      bottom: 184px;
+      bottom: 24px;
       right: 18px;
       background: var(--mm-surface);
       color: var(--mm-accent);
@@ -2804,7 +2844,7 @@ ion-popover.user-popover-custom {
   }
 
   .mapa-mini-card {
-    flex: 0 0 304px;
+    flex: 0 0 min(304px, 84vw);
     scroll-snap-align: start;
     display: flex;
     gap: 12px;
@@ -2847,8 +2887,9 @@ ion-popover.user-popover-custom {
 
     .mini-card-title {
       font-family: var(--mm-font-display);
-      font-size: 1.12rem;
-      font-weight: 600;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
       color: var(--mm-ink);
       white-space: nowrap;
       overflow: hidden;
@@ -2939,7 +2980,8 @@ ion-popover.user-popover-custom {
   .modal-title,
   .admin-modal-title {
     font-family: var(--mm-font-display);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--mm-ink);
   }
 
@@ -3012,9 +3054,13 @@ ion-popover.user-popover-custom {
   border-radius: 999px;
   background: var(--mm-accent-soft);
   border: 1px solid var(--mm-border-strong);
-  color: var(--mm-accent);
+  color: var(--mm-ink);
   font-size: 0.77rem;
   font-weight: 600;
+
+  ion-icon {
+    color: var(--mm-accent);
+  }
 }
 
 .llegada-rapida-row {
@@ -3035,7 +3081,7 @@ ion-popover.user-popover-custom {
     border-radius: 999px;
     border: 1px solid var(--mm-border-strong);
     background: var(--mm-accent-soft);
-    color: var(--mm-accent);
+    color: var(--mm-ink);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
@@ -3124,7 +3170,8 @@ ion-popover.user-popover-custom {
       border-color: var(--mm-accent);
 
       .plan-nombre {
-        color: var(--mm-accent);
+        color: var(--mm-ink);
+        font-weight: 700;
       }
 
       .plan-precio {
@@ -3144,7 +3191,7 @@ ion-popover.user-popover-custom {
     display: block;
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--mm-accent);
+    color: var(--mm-ink);
     margin-bottom: 8px;
   }
 
@@ -3278,7 +3325,7 @@ ion-modal.custom-qr-modal {
     border-radius: 999px;
     background: var(--mm-accent-soft);
     border: 1px solid var(--mm-border-strong);
-    color: var(--mm-accent);
+    color: var(--mm-ink);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.8px;
@@ -3288,8 +3335,9 @@ ion-modal.custom-qr-modal {
   .qr-motel-name {
     font-family: var(--mm-font-display);
     margin: 0;
-    font-size: 1.65rem;
-    font-weight: 600;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--mm-ink);
   }
 
@@ -3329,7 +3377,7 @@ ion-modal.custom-qr-modal {
     font-size: 1.02rem;
     font-weight: 700;
     letter-spacing: 1.4px;
-    color: var(--mm-accent);
+    color: var(--mm-ink);
   }
 
   .btn-copiar-qr {
@@ -3534,7 +3582,7 @@ ion-modal.custom-qr-modal {
 
     .badge-rol {
       background: var(--mm-accent-soft) !important;
-      color: var(--mm-accent) !important;
+      color: var(--mm-ink) !important;
       border: 1px solid var(--mm-border-strong) !important;
     }
   }

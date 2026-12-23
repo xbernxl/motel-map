@@ -12,30 +12,30 @@
 @import '@ionic/angular/css/palettes/dark.system.css';
 
 :root {
-  --mm-font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --mm-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --mm-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --ion-font-family: var(--mm-font-sans);
 
-  /* Boutique Nocturne Defaults (dinámicos vía ThemeService) */
-  --mm-bg: #0d0b0e;
-  --mm-surface: #151218;
-  --mm-surface-elevated: #1e1923;
-  --mm-input-bg: #0f0d12;
-  --mm-toolbar-bg: rgba(13, 11, 14, 0.88);
-  --mm-sidebar-bg: #110e14;
-  --mm-ink: #f4efe6;
-  --mm-muted: #9e95a3;
-  --mm-subtle: #6e6575;
+  /* Modern Hospitality Dark Defaults (dinámicos vía ThemeService) */
+  --mm-bg: #0b0c0e;
+  --mm-surface: #121418;
+  --mm-surface-elevated: #1a1d24;
+  --mm-input-bg: #0d0f13;
+  --mm-toolbar-bg: rgba(11, 12, 14, 0.88);
+  --mm-sidebar-bg: #0f1115;
+  --mm-ink: #f5f6f8;
+  --mm-muted: #a3a9b6;
+  --mm-subtle: #828a99;
   --mm-accent: #d6b78d;
-  --mm-accent-contrast: #0d0b0e;
+  --mm-accent-contrast: #0b0c0e;
   --mm-accent-soft: rgba(214, 183, 141, 0.14);
-  --mm-rose: #d4576b;
-  --mm-emerald: #4fb38a;
-  --mm-border: rgba(244, 239, 230, 0.09);
-  --mm-border-strong: rgba(214, 183, 141, 0.36);
-  --mm-row-hover: rgba(244, 239, 230, 0.035);
-  --mm-cta-bg: #f4efe6;
-  --mm-cta-ink: #0d0b0e;
+  --mm-rose: #e14965;
+  --mm-emerald: #34d399;
+  --mm-border: rgba(255, 255, 255, 0.1);
+  --mm-border-strong: rgba(214, 183, 141, 0.38);
+  --mm-row-hover: rgba(255, 255, 255, 0.045);
+  --mm-cta-bg: #f5f6f8;
+  --mm-cta-ink: #0b0c0e;
   --mm-cta-hover: #d6b78d;
 
   /* Compatibilidad con variables previas */
@@ -87,24 +87,26 @@ ion-popover.mm-theme-popover {
 /* Marcador animado para la ubicación del usuario en Leaflet */
 .marcador-usuario-pin {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 100 !important;
+  pointer-events: none;
 
   .user-location-pulse {
     position: absolute;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: var(--mm-accent-soft);
     animation: radarPulse 2s infinite ease-out;
   }
 
   .user-location-dot {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: var(--mm-accent);
     border: 3px solid var(--mm-ink);
@@ -113,56 +115,40 @@ ion-popover.mm-theme-popover {
   }
 }
 
-/* Pines de precio en Leaflet */
+/* Pines de precio en Leaflet — siempre encima y desplazados para no chocar con el GPS */
 .motel-price-pin-wrapper {
   background: transparent;
   border: none;
+  z-index: 700 !important;
 }
 
 .motel-price-pin {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--mm-surface);
-  border: 1px solid var(--mm-border-strong);
-  color: var(--mm-ink);
-  font-family: var(--mm-font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  justify-content: center;
+  width: 30px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--mm-accent);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  transform-origin: center bottom;
+  transition: transform 0.18s ease, filter 0.18s ease, color 0.18s ease;
   cursor: pointer;
 
-  .pin-price {
-    color: var(--mm-ink);
-    font-weight: 700;
-  }
-
-  .pin-star {
-    color: var(--mm-accent);
-    font-size: 11px;
-    font-weight: 600;
+  svg {
+    display: block;
   }
 
   &:hover {
-    transform: translateY(-2px);
-    border-color: var(--mm-accent);
+    transform: scale(1.12) translateY(-2px);
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
   }
 
   &.pin-activo {
-    background: var(--mm-accent);
-    border-color: var(--mm-accent);
-    color: var(--mm-accent-contrast);
-    transform: scale(1.08);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
-
-    .pin-price,
-    .pin-star {
-      color: var(--mm-accent-contrast);
-    }
+    color: var(--mm-ink);
+    transform: scale(1.16) translateY(-2px);
   }
 }
 
